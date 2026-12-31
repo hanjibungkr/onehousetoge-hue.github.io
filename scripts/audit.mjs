@@ -72,10 +72,14 @@ for (const file of htmlFiles) {
   for (const match of html.matchAll(/<img\b([^>]*)>/g)) if (!/\balt="[^"]*"/.test(match[1])) failures.push(`${relative}: alt 없는 이미지가 있습니다.`);
   const verifiedLegacyForm = /<form[^>]*data-inquiry="(?:consultation|partnership)"[^>]*data-endpoint="https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec"/.test(html);
   const verifiedRoomForm = relative === path.join("reservation", "index.html") && /<form class="inquiry-form"/.test(html) && /src="\/assets\/reservation\.js\?v=/.test(html) && verifiedRoomEndpoint;
-  const verifiedIntake = [path.join("consultation", "index.html"), path.join("rooms", "register", "index.html")].includes(relative)
-    && /<form[^>]+data-callback-form[^>]+data-endpoint="https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec"/.test(html)
-    && (relative === path.join("rooms","register","index.html") ? /src="\/assets\/room-registration\.js\?v=/ : /src="\/assets\/callback\.js\?v=/).test(html);
-  if (/<form\b/.test(html) && !verifiedLegacyForm && !verifiedRoomForm && !verifiedIntake) failures.push(`${relative}: 검증된 접수 URL 없는 form이 있습니다.`);
+  // 새 상담·방 등록 화면: 접수 주소는 body에 있고 apply.js가 저장을 확인한다. 검색 칸은 저장하지 않는 form이다.
+  const intakeRoute = [path.join("consultation", "index.html"), path.join("rooms", "register", "index.html")].includes(relative);
+  const verifiedIntake = intakeRoute && /<form[^>]+data-callback-intake="/.test(html)
+    && /<body[^>]+data-endpoint="https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec"/.test(html)
+    && /<script type="module" src="\/assets\/renewal\/apply\.js\?v=/.test(html);
+  const forms = html.match(/<form\b[^>]*>/g) || [];
+  const searchOnly = forms.length > 0 && forms.every((form) => /\bdata-s\b/.test(form) && /role="search"/.test(form));
+  if (/<form\b/.test(html) && !verifiedLegacyForm && !verifiedRoomForm && !verifiedIntake && !searchOnly) failures.push(`${relative}: 검증된 접수 URL 없는 form이 있습니다.`);
   const route = relative === "index.html" ? "/" : "/" + relative.replaceAll(path.sep, "/").replace(/index\.html$/, "");
   const indexed = manifest.pages.find(page => page.route === route)?.indexable;
   if (indexed) {

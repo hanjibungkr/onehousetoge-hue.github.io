@@ -8,14 +8,12 @@ import { adminEntry } from "../src/lib/admin-entry.mjs";
 import { reservationPage } from "../src/lib/reservation-page.mjs";
 import { aboutPage } from "../src/lib/about-page.mjs";
 import { hostGuidePage } from "../src/lib/host-guide-page.mjs";
-import { intakePage } from "../src/lib/callback-form.mjs";
-import { roomRegistrationPage } from "../src/lib/room-registration-page.mjs";
-import { roomCheckPage } from "../src/lib/room-check-page.mjs";
-import { rentFaqSchema } from "../src/lib/rent-faq.mjs";
+import { renewalPages } from "../src/lib/renewal-pages.mjs";
+import { rentFaqSchema, rentFaqSection } from "../src/lib/rent-faq.mjs";
 import { absolute, layout, organizationSchema } from "../src/lib/template.mjs";
 import {
   assetText, callbackSource, roomCheckStylesheetUrl, rentFaqSearchUrl, legacyEntryScript, incomeCalculatorStylesheetUrl, incomeCalculatorScriptUrl,
-  diagnosisPrefillScriptUrl, reservationStylesheetUrl, reservationScriptUrl, aboutStylesheetUrl, hostGuideStylesheetUrl, serviceStylesheetUrl, registrationStylesheetUrl, registrationToolsStylesheetUrl, registrationSource, registrationToolsSource, headlineExperiment,
+  diagnosisPrefillScriptUrl, reservationStylesheetUrl, reservationScriptUrl, aboutStylesheetUrl, hostGuideStylesheetUrl, serviceStylesheetUrl, registrationStylesheetUrl, registrationToolsStylesheetUrl, registrationSource, registrationToolsSource, headlineExperiment, applySource,
 } from "../src/lib/static-assets.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -40,26 +38,16 @@ async function emit(route, html, { indexable = true, updatedAt = pageDates[route
   generated.push({ route, file, indexable, updatedAt });
 }
 
-await emit("/", layout({
-  title: "우리 집 남는 방 예상 월세 진단",
-  description: "지금 사는 집의 빈방을 대학생에게 빌려줄 때 받을 월세를 무료로 진단하세요. 한지붕의 방 준비·학생 소개 절차와 집주인이 자주 묻는 월세 정산, 공실, 계약, 세금 질문을 확인할 수 있습니다.",
-  path: "/",
-  body: roomCheckPage(),
-  bodyClass: "room-check-page",
-  showDiagnosisDock: false,
-  showFooter: false,
-  jsonLd: [
-    { "@context": "https://schema.org", "@type": "WebSite", name: site.name, alternateName: site.englishName, url: absolute("/") },
-    organizationSchema,
-    rentFaqSchema,
-  ],
-}).replace("</head>", `${legacyEntryScript}<link rel="stylesheet" href="${roomCheckStylesheetUrl}"><link rel="stylesheet" href="${incomeCalculatorStylesheetUrl}"><script src="${diagnosisPrefillScriptUrl}" defer></script><script src="${incomeCalculatorScriptUrl}" defer></script><script src="${rentFaqSearchUrl}" defer></script></head>`));
+for (const { route, html, indexable } of renewalPages()) await emit(route, html, { indexable });
+await emit("/faq/", layout({
+  title: "집주인이 자주 묻는 질문",
+  description: "빈방에 대학생을 들일 때 집주인이 자주 묻는 준비, 공동생활, 계약과 정산, 월세 수입 세금 질문에 답합니다.",
+  path: "/faq/", body: rentFaqSection(), bodyClass: "room-check-page", showDiagnosisDock: false, jsonLd: [organizationSchema, rentFaqSchema],
+}).replace("</head>", `<link rel="stylesheet" href="${roomCheckStylesheetUrl}"><script src="${rentFaqSearchUrl}" defer></script></head>`));
 await emit("/reservation/", layout({ title: "예상 월세 무료 진단 신청", description: "우리 집 남는 방의 예상 월세와 준비사항을 무료로 안내받으세요. 집 위치와 방 정보를 남기면 한지붕 매니저가 확인 후 연락드립니다.", path: "/reservation/", body: reservationPage(), bodyClass: "reservation-page", showDiagnosisDock: false, showFooter: false, jsonLd: organizationSchema }).replace("</head>", `${legacyEntryScript}<link rel="stylesheet" href="${reservationStylesheetUrl}"><script src="${diagnosisPrefillScriptUrl}" defer></script><script src="${reservationScriptUrl}" defer></script></head>`));
 for (const [route, title, description, body, styles] of [
   ["/about/", "한지붕 소개", "MBC 뉴스데스크가 만난 어르신과 대학생의 한집살이, 김현수 대표의 인터뷰를 영상으로 보세요. 서울 노원구 공릉동에서 시작한 비영리단체 한지붕이 빈방 준비부터 입주 후 생활까지 어떻게 돕는지 소개합니다.", headlineExperiment + aboutPage(), [aboutStylesheetUrl]],
   ["/how-it-works/", "한지붕 활용 방법", "우리 집에 함께 살 학생은 집주인이 직접 결정해요. 먼저 학생 소개서를 읽고, 만나 보고 싶은 학생과 이야기를 나눠 보세요. 생활 방식이 맞지 않으면 다른 학생을 소개받을 수 있어요.", headlineExperiment + hostGuidePage(), [hostGuideStylesheetUrl]],
-  ["/consultation/", "상담 신청하기", "빈방 활용이나 대학생과의 공동생활에 대해 한지붕 카카오톡 채널로 문의하세요. 전화 상담을 원하시면 연락처와 궁금한 점을 남겨 주세요.", intakePage(), [reservationStylesheetUrl, serviceStylesheetUrl]],
-  ["/rooms/register/", "방 등록하기", "학생에게 내어줄 방과 동네를 편하게 말씀해 주세요. 한지붕 AI와 정리한 내용을 확인하고 연락받을 번호를 남기면 담당 매니저에게 비공개로 방 등록을 신청할 수 있습니다.", roomRegistrationPage(), [registrationStylesheetUrl, registrationToolsStylesheetUrl]],
 ]) {
   const stylesheetLinks = styles.map((href) => `<link rel="stylesheet" href="${href}">`).join("");
   await emit(route, layout({ title, description, path: route, body, bodyClass: "reservation-page", showDiagnosisDock: false, showFooter: false, jsonLd: organizationSchema })
@@ -90,14 +78,14 @@ const sitemapEntries = generated.filter((page) => page.indexable && page.route !
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries.map((page) => `  <url><loc>${absolute(page.route)}</loc><lastmod>${page.updatedAt}</lastmod></url>`).join("\n")}\n</urlset>\n`;
 await writeFile(path.join(out, "sitemap.xml"), sitemap, "utf8");
 await writeFile(path.join(out, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /src/\nDisallow: /scripts/\nDisallow: /tests/\nDisallow: /README.md\nDisallow: /AD_GRANTS_READINESS.md\nDisallow: /CONTENT_SOURCES.md\nDisallow: /CONTENT_GAPS.md\nDisallow: /DEPLOYMENT.md\nDisallow: /POST_DEPLOY_CHECKLIST.md\nSitemap: ${site.url}/sitemap.xml\n`, "utf8");
-await writeFile(path.join(out, "site.webmanifest"), JSON.stringify({ name: "비영리단체 한지붕", short_name: site.name, start_url: "/", display: "standalone", background_color: "#faf9f5", theme_color: "#8f2929", icons: [{ src: "/assets/hanjibung-icon-64.png", sizes: "64x64", type: "image/png" }, { src: "/assets/hanjibung-icon-192.png", sizes: "192x192", type: "image/png" }] }, null, 2), "utf8");
+await writeFile(path.join(out, "site.webmanifest"), JSON.stringify({ name: "비영리단체 한지붕", short_name: site.name, start_url: "/", display: "standalone", background_color: "#faf9f5", theme_color: "#1f6be5", icons: [{ src: "/assets/hanjibung-icon-64.png", sizes: "64x64", type: "image/png" }, { src: "/assets/hanjibung-icon-192.png", sizes: "192x192", type: "image/png" }] }, null, 2), "utf8");
 await writeFile(path.join(out, "CNAME"), "hanjibung.kr\n", "utf8");
 await writeFile(path.join(out, ".nojekyll"), "", "utf8");
 await mkdir(path.join(out, "assets"), { recursive: true });
 const assets = [
   "room-registration-tools.css", "room-location-search.html", "room-contact.js", "room-registration-progress.js",
   "site.css", "site.js", "analytics.js", "room-check.css", "room-check.js", "rent-faq-search.js",
-  "reservation.css", "service-pages.css", "about.css", "host-guide.css", "reservation.js", "diagnosis-prefill.js", "income-calculator.css",
+  "reservation.css", "service-pages.css", "about.css", "host-guide.css", "renewal", "reservation.js", "diagnosis-prefill.js", "income-calculator.css",
   "about-home-640.webp", "about-home-800.webp", "about-home-1200.webp",
   "income-calculator.js", "inquiry.js", "room-description.js", "room-registration.css", "consultation-walk.webp", "figma", "host", "fonts", "og-default.png",
   "hanjibung-logo.png", "hanjibung-logo-256.png", "hanjibung-icon-64.png", "hanjibung-icon-192.png",
@@ -110,6 +98,7 @@ for (const asset of assets) {
 await writeFile(path.join(out, "assets", "room-registration.js"), registrationSource, "utf8");
 await writeFile(path.join(out, "assets", "room-registration-tools.js"), registrationToolsSource, "utf8");
 await writeFile(path.join(out, "assets", "callback.js"), callbackSource, "utf8");
+await writeFile(path.join(out, "assets", "renewal", "apply.js"), applySource, "utf8");
 
 await writeFile(path.join(out, "build-manifest.json"), JSON.stringify({ generatedAt: new Date().toISOString(), pages: generated.map(({ route, indexable, updatedAt }) => ({ route, indexable, updatedAt })) }, null, 2), "utf8");
 console.log(`Built ${generated.length} HTML files and ${sitemapEntries.length} indexable routes.`);

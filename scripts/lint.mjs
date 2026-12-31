@@ -14,6 +14,8 @@ const files = [
   "src/assets/income-calculator.js", "src/assets/income-calculator.css", "src/assets/diagnosis-prefill.js",
   "src/content/privacy.mjs", "src/lib/template.mjs", "src/assets/site.js",
   "src/assets/analytics.js", "src/assets/callback.js", "src/lib/callback-form.mjs",
+  "src/lib/renewal-pages.mjs", "src/renewal/guide-data.mjs", "src/renewal/home.html", "src/renewal/guides.js", "src/renewal/jobs-content.js",
+  ...["common", "apply", "consult", "search", "ai-read", "rent-data", "home"].map((name) => `src/assets/renewal/${name}.js`), "src/assets/renewal/renewal.css",
   "scripts/build.mjs", "scripts/publish.mjs", "scripts/check.mjs",
 ];
 

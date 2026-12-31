@@ -176,19 +176,15 @@ test('the two intake forms have distinct fields and the existing diagnosis keeps
   const page = async path => readFile(new URL('../dist/' + path + '/index.html',import.meta.url),'utf8');
   const consultation=await page('consultation'), registration=await page('rooms/register'), diagnosis=await page('reservation');
   for(const [html,kind] of [[consultation,'consultation'],[registration,'registration']]){
-    assert.equal((html.match(/<form\b/g)||[]).length,1);
-    assert.ok(html.includes('data-intake="'+kind+'"'));
-    assert.ok(html.includes(inquiries.endpoint));
-    assert.match(html,/<fieldset disabled>/);
-    assert.match(html,/상담 종료일로부터 최대 1년간/);
-    if(kind==="consultation") assert.doesNotMatch(html,/type="file"/);
-    else assert.match(html,/<input[^>]+type="file"[^>]+accept="image\/jpeg,image\/png,image\/webp"/);
+    assert.ok(html.includes('data-callback-intake="'+kind+'"'));
+    assert.ok(html.includes('data-endpoint="'+inquiries.endpoint+'"'));
+    assert.doesNotMatch(html,/type="file"/);
   }
-  assert.match(consultation,/<textarea[^>]+name="message"/);
-  for(const field of ['location','rooms','availability']){
-    assert.ok(registration.includes('name="'+field+'"'));
-    assert.ok(!consultation.includes('name="'+field+'"'));
-  }
+  // 전화번호 칸에 이름이 없어, 스크립트가 늦어도 주소에 번호가 남지 않는다
+  assert.match(consultation,/<input type="tel" id="t-tel"/);
+  assert.doesNotMatch(consultation,/id="t-tel"[^>]*\bname=/);
+  assert.match(consultation,/상담 종료일로부터 최대 1년간/);
+  assert.ok(registration.includes('name="g-area"'));
   assert.doesNotMatch(diagnosis,/data-callback-form|data-open-callback|consultation-trigger/);
   assert.match(diagnosis,/class="inquiry-form"/);
   assert.match(diagnosis,/href="\/consultation\/"/);
@@ -199,21 +195,19 @@ test('the two intake forms have distinct fields and the existing diagnosis keeps
   assert.equal(destination,'https://hanjibung.kr/consultation/?utm_source=naver#quick-consultation');
 });
 
-test('room registration has one explicit submission after the accessible phone and review steps', async () => {
-  const html = await readFile(new URL('../dist/rooms/register/index.html', import.meta.url), 'utf8');
-  const panels = [...html.matchAll(/<section\b([^>]*\bdata-room-step="([^"]+)"[^>]*)>([\s\S]*?)<\/section>/g)];
-  assert.deepEqual(panels.map(panel => panel[2]), ['story', 'phone', 'review']);
-  for (const [index, [, attributes, , body]] of panels.entries()) {
-    assert.equal(/\bhidden\b/.test(attributes), index > 0);
-    const label = attributes.match(/aria-labelledby="([^"]+)"/)[1];
-    assert.ok(body.includes('id="' + label + '"'));
-    assert.equal((body.match(/type="submit"/g) || []).length, index === 2 ? 1 : 0);
-  }
-  const phone = panels[1][3];
-  assert.match(phone, /<label for="rr-contact">/);
-  const numberInput = phone.match(/<input\b[^>]*\bname="contact"[^>]*>/)[0];
-  for (const attribute of ['type="tel"', 'inputmode="tel"', 'autocomplete="tel"']) assert.ok(numberInput.includes(attribute));
-  assert.match(panels[2][3], /name="consent"[^>]*required/);
+test('the renewed forms send payloads that the deployed sheet contract accepts', async (t) => {
+  globalThis.document={body:{dataset:inquiries},querySelector:()=>null}; globalThis.window={};
+  t.after(()=>{delete globalThis.document; delete globalThis.window;});
+  const {applyPayload}=await import('../src/assets/renewal/apply.js');
+  const ctx=vm.createContext({});
+  vm.runInContext(await readFile(new URL('../integrations/inquiries/Code.gs',import.meta.url),'utf8'),ctx);
+  const check=(kind,data)=>ctx.validateInquiry({...applyPayload(kind,data),requestId:id});
+  const full={area:'공릉동',home:'단독주택',with:'가족과 살아요',bath:'2개 이상',desk:'살 예정',air:'살 예정',bed:'살 예정',room:'현관 옆 방',count:3,want:50,tel:'010-1234-5678'};
+  const saved=check('방 등록',full);
+  for(const text of ['동네: 공릉동','현관 옆 방 / 책상 살 예정, 에어컨 살 예정, 침대 살 예정 / 화장실 2개 이상 / 가족과 살아요','남는 방: 3','희망 월세: 50만 원','주택 유형: 단독주택']) assert.ok(saved.message.includes(text),text);
+  for(const area of ['공릉1동','상계6·7동','중구','노원역']) assert.ok(check('방 등록',{...full,area}));
+  assert.throws(()=>check('방 등록',{...full,area:'공릉로 123'}),/SENSITIVE/);
+  for(const when of ['아무 때나','오전','오후']) assert.equal(check('전화 상담',{name:'김',tel:'02-123-4567',when}).message,'전화받으실 시간: '+when);
 });
 
 test('registration accepts room details in the existing sheet contract and measures a separate confirmed event',async(t)=>{

@@ -32,6 +32,9 @@ export const serviceStylesheetUrl = assetUrl("service-pages.css");
 function versionImport(source, file, content = assetText(file)) {
   return source.replace(JSON.stringify("./" + file), JSON.stringify(assetUrl(file, content).replace("/assets/", "./")));
 }
+export const renewalUrl = (file) => assetUrl("renewal/" + file);
+export const applySource = assetText("renewal/apply.js").replace('"../callback.js"', JSON.stringify(callbackScriptUrl.replace("/assets/", "../")));
+export const applyScriptUrl = assetUrl("renewal/apply.js", applySource);
 export const registrationToolsSource = versionImport(assetText("room-registration-tools.js"), "room-description.js");
 export const registrationToolsStylesheetUrl = assetUrl("room-registration-tools.css");
 const roomRegistrationImports = ["inquiry.js", "room-contact.js", "room-registration-progress.js", "room-description.js"];

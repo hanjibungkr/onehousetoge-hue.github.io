@@ -6,44 +6,23 @@ import { fileURLToPath } from "node:url";
 import { escapeHtml } from "../src/lib/template.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist");
-const routes = ["/", "/about/", "/how-it-works/", "/consultation/", "/reservation/", "/rooms/register/", "/reservation/privacy/"];
+const guideRoutes = ["/guide/", "/guide/senior-jobs/", "/guide/retirement-living-cost/", "/guide/for-family/", "/area/gongneung/", "/homeshare/"];
+const renewed = ["/", "/consultation/", "/rooms/register/", ...guideRoutes];
+const routes = [...renewed, "/faq/", "/about/", "/how-it-works/", "/reservation/", "/reservation/privacy/"];
 const routeFile = (route) => route === "/" ? path.join(root, "index.html") : path.join(root, route.replace(/^\//, ""), "index.html");
 
-test("homepage links to the dedicated diagnosis page without the retired organization menu", async () => {
-  const room = await readFile(routeFile("/"), "utf8");
-  assert.match(room, /class="room-check-page"/);
-  assert.ok(room.indexOf('class="diagnosis-top-banner"') > 0);
-  assert.ok(room.indexOf('class="diagnosis-top-banner"') < room.indexOf('class="public-header"'));
-  assert.match(room, /class="diagnosis-top-banner" href="\/rooms\/register\/"/);
-  assert.doesNotMatch(room, /<iframe|<dialog|data-open-inquiry/);
-  const hero = room.match(/<section class="host-hero"[\s\S]*?<\/section>/)[0];
-  assert.match(hero, /href="\/reservation\/">우리 집 빈 방 얼마나 받을 수 있을까/);
-  assert.doesNotMatch(hero, /href="#rent-faq"/);
-  assert.match(room, /id="goals"/);
-  assert.doesNotMatch(room, /host-about-summary|한지붕 소개 보기/);
-  assert.match(room, /data-income-calculator/);
-  assert.match(room, /class="income-reservation" href="\/reservation\/"/);
-  assert.doesNotMatch(room, /floating-diagnosis/);
-  assert.match(room, /<title>우리 집 남는 방 예상 월세 진단 \| 한지붕<\/title>/);
-  assert.doesNotMatch(room, /방 진단 화면이 보이지 않거나|한지붕의 기존 홈페이지 보기/);
-  assert.doesNotMatch(room, /<header class="site-header"/);
-  assert.doesNotMatch(room, /<footer class="site-footer"/);
-  assert.doesNotMatch(room, /한지붕 알아보기|class="nav-toggle"|id="site-menu"|href="\/resources\//);
-  assert.match(room, /href="\/reservation\/privacy\/"/);
-});
-
-test("the home FAQ shows the reference categories and the same answers in structured data", async () => {
-  const html = await readFile(routeFile("/"), "utf8");
-  const section = html.match(/<section class="rent-faq"[^>]+>([\s\S]*?)<\/section>\s*<\/div>\s*<footer class="host-footer"/);
-  assert.ok(section, "FAQ is server-rendered immediately before the footer");
+test("the FAQ page shows the reference categories and the same answers in structured data", async () => {
+  const html = await readFile(routeFile("/faq/"), "utf8");
+  const section = html.match(/<section class="rent-faq"[^>]+>([\s\S]*?)<\/section><\/main>/);
+  assert.ok(section, "FAQ is server-rendered as the page body");
   const body = section[1];
   assert.match(body, /id="rent-faq-query"/);
   const schemas = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(match => JSON.parse(match[1]));
   const faqs = schemas.filter(schema => schema["@type"] === "FAQPage");
   assert.equal(faqs.length, 1);
   const [faq] = faqs;
-  assert.equal(faq["@id"], "https://hanjibung.kr/#rent-faq");
-  assert.equal(faq.name, body.match(/<h2 id="rent-faq-title"[^>]*>([^<]+)<\/h2>/)[1]);
+  assert.equal(faq["@id"], "https://hanjibung.kr/faq/#rent-faq");
+  assert.equal(faq.name, body.match(/<h1 id="rent-faq-title"[^>]*>([^<]+)<\/h1>/)[1]);
   const filters = [...body.matchAll(/<button[^>]+id="faq-category-(\w+)"[^>]+aria-pressed="(true|false)"/g)];
   assert.deepEqual(filters.map(match => match[1]), ["all", "service", "living", "contract", "tax"]);
   assert.deepEqual(filters.filter(match => match[2] === "true").map(match => match[1]), ["all"]);
@@ -55,33 +34,13 @@ test("the home FAQ shows the reference categories and the same answers in struct
   assert.deepEqual(filters.slice(1).map(chip => items.filter(item => item[2] === chip[1]).length), [6, 6, 5, 7]);
   for (const [index, [, id, , , content]] of items.entries()) {
     const question = faq.mainEntity[index];
-    assert.equal(question["@id"], "https://hanjibung.kr/#" + id);
+    assert.equal(question["@id"], "https://hanjibung.kr/faq/#" + id);
     assert.equal(question["@type"], "Question");
     assert.equal(question.acceptedAnswer["@type"], "Answer");
     assert.equal(content.match(/class="host-faq-question-text">([^<]+)<\/span>/)[1], escapeHtml(question.name));
     const paragraphs = [...content.matchAll(/<p class="host-faq-answer-(?:summary|detail)">([^<]+)<\/p>/g)];
     assert.equal(paragraphs.map(match => match[1]).join("\n\n"), escapeHtml(question.acceptedAnswer.text));
   }
-  const shortcuts = [...html.matchAll(/class="host-faq-category-link" href="#([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(shortcuts, ["faq-student-matching", "faq-rental-tax", "faq-manager-support"]);
-  for (const id of shortcuts) assert.ok(items.some(match => match[1] === id));
-});
-
-test("the main host guide follows the reference sequence with HanJibung's own identity and enrollment routes", async () => {
-  const html = await readFile(routeFile("/"), "utf8");
-  const sections = [...html.matchAll(/<section class="([^"]+)"[^>]*>/g)].map(match => match[1]).filter(name => name !== "income-panel");
-  assert.deepEqual(sections, ["host-hero", "host-intro-empathy", "host-intro-benefits", "host-intro-income", "host-process-section", "host-community-section", "host-community-news", "host-story-section", "host-intro-estimate-band", "host-faq-top-section", "rent-faq"]);
-  assert.match(html, /href="https:\/\/www.youtube.com\/watch\?v=DdCxyz9kNs4"/);
-  assert.match(html, /2026년 9월 기준 <em>55가구<\/em>/);
-  assert.match(html, /노원구청 마을공동체 사업 선정/);
-  assert.doesNotMatch(html, /신한|슈퍼SOL|홈투게더|핀타|Home Together|\/shinhan\/|_next\/|data-nimg/i);
-  assert.match(html, /id="host-title-B">우리 집 빈 방 <strong>얼마 받을 수 있을까\?/);
-  assert.match(html, /id="host-title-C">혼자 계신 부모님께 <strong>드릴 수 있는 선물/);
-  for (const [variant, file] of [["A", "hero-household.webp"], ["B", "hero.webp"], ["C", "hero-companion.webp"]]) {
-    const image = html.split(`<template id="host-visual-${variant}">`)[1].split("</template>")[0];
-    assert.ok(image.includes(`src="/assets/host/${file}"`));
-  }
-  assert.match(html, /<noscript><img [^>]*src="\/assets\/host\/hero-household\.webp"/);
 });
 
 test("the about page opens with the MBC broadcast and credits the reporting in context", async () => {
@@ -105,7 +64,7 @@ test("the about page opens with the MBC broadcast and credits the reporting in c
     .find(section => /55\s*가구/.test(section));
   assert.ok(metrics, "the organization profile should identify the number of households");
   assert.match(metrics, /2026년\s*9월\s*기준/);
-  for (const href of ["/how-it-works/", "/consultation/", "/#rent-faq"]) {
+  for (const href of ["/how-it-works/", "/consultation/", "/faq/"]) {
     assert.ok(detail.includes(`href="${href}"`), `missing About page destination: ${href}`);
   }
 });
@@ -139,10 +98,10 @@ test("dedicated diagnosis page preserves the existing required information and e
 
 test("the build and sitemap expose only the active pages and the error document", async () => {
   const manifest = JSON.parse(await readFile(path.join(root, "build-manifest.json"), "utf8"));
-  assert.deepEqual(manifest.pages.map(page => page.route).sort(), [...routes, "/admin/", "/404/", "/404.html"].sort());
+  assert.deepEqual(manifest.pages.map(page => page.route).sort(), [...routes, "/search/", "/admin/", "/404/", "/404.html"].sort());
   const sitemap = await readFile(path.join(root, "sitemap.xml"), "utf8");
   assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => new URL(m[1]).pathname).sort(), [...routes].sort());
-  for (const section of ["activities", "contact", "guide", "overview", "participate", "partnership", "privacy", "programs", "research", "resources", "stories", "terms", "transparency"]) {
+  for (const section of ["activities", "contact", "overview", "participate", "partnership", "privacy", "programs", "research", "resources", "stories", "terms", "transparency"]) {
     await assert.rejects(stat(path.join(root, section)), { code: "ENOENT" });
   }
   for (const route of [...routes, "/404/"]) {
@@ -257,20 +216,12 @@ test("the parent and room diagnostic share GA without exposing inquiry details",
     assert.doesNotMatch(content, /googleadservices\.com/);
     const scripts = [...content.matchAll(/<script[^>]+src="([^"]+)"/g)].map((match) => match[1]);
     const expected = ["/assets/site.js", "/assets/analytics.js"];
-    if (page.route === "/") expected.push("/assets/diagnosis-prefill.js", "/assets/income-calculator.js", "/assets/rent-faq-search.js");
+    const search = ["rent-data.js", "ai-read.js", "search.js"], own = { "/": [...search, "home.js"], "/search/": search, "/rooms/register/": [...search, "apply.js"], "/consultation/": ["consult.js", "apply.js"] };
+    if (renewed.includes(page.route) || page.route === "/search/") expected.push(...["common.js", ...(own[page.route] || [])].map(name => "/assets/renewal/" + name));
+    if (page.route === "/faq/") expected.push("/assets/rent-faq-search.js");
     if (page.route === "/reservation/") expected.push("/assets/diagnosis-prefill.js", "/assets/reservation.js");
-    if (page.route === "/consultation/") expected.push("/assets/callback.js");
-    if (page.route === "/rooms/register/") expected.push("/assets/room-registration.js");
     assert.deepEqual(scripts.map((src) => new URL(src, "https://hanjibung.kr").pathname), expected);
   }
-});
-
-test("the entire blue house card opens the host guide", async () => {
-  const home = await readFile(routeFile("/"), "utf8");
-  const card = home.match(/<a class="host-intro-container host-intro-empathy-card" href="\/how-it-works\/"[^>]*>([\s\S]*?)<\/a>/);
-  assert.ok(card);
-  for (const part of ["host-intro-first-bubble", "/assets/host/house.webp", "host-intro-second-bubble", "host-intro-empathy-caption"]) assert.ok(card[1].includes(part), part);
-  assert.doesNotMatch(card[1], /<(?:a|button)\b/);
 });
 
 test("hosts can preview a student introduction and understand their options before deciding", async () => {
@@ -294,10 +245,15 @@ test("hosts can preview a student introduction and understand their options befo
 
 test("all public pages share the requested destinations in desktop and mobile menus", async () => {
   const menu = [
-    ["/about/", "한지붕 소개"], ["/how-it-works/", "한지붕 활용 방법"], ["/consultation/", "상담 신청하기"],
-    ["/reservation/", "우리 집 빈 방 월세 진단"], ["/rooms/register/", "방 등록하기"],
+    ["/#about", "한지붕 소개"], ["/#how", "이용 방법"], ["/guide/", "어르신 생활 정보"],
+    ["/consultation/", "상담 신청"], ["/rooms/register/", "방 등록하기"],
   ];
-  for (const route of [...routes, "/404/"]) {
+  for (const route of [...renewed, "/search/"]) {
+    const html = await readFile(routeFile(route), "utf8");
+    const nav = html.match(/<nav class="main-nav"[^>]*>(.*?)<\/nav>/)[1];
+    assert.deepEqual([...nav.matchAll(/<a[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/g)].map(match => match.slice(1)), menu, route);
+  }
+  for (const route of [...routes.filter(route => !renewed.includes(route)), "/404/"]) {
     const html = await readFile(routeFile(route), "utf8");
     const header = html.match(/<header class="public-header">([\s\S]*?)<\/header>/)[1];
     assert.match(header, /<a class="public-brand" href="\/" aria-label="한지붕 홈">한지붕<\/a>/);
@@ -316,7 +272,7 @@ test("all public pages share the requested destinations in desktop and mobile me
 
 test("CSS and JavaScript versions match the built bytes", async () => {
   const { createHash } = await import("node:crypto");
-  for (const [route, names] of [["/", ["site.css", "site.js", "room-check.css", "rent-faq-search.js"]], ["/how-it-works/", ["site.css", "site.js", "host-guide.css"]], ["/reservation/", ["site.css", "site.js", "reservation.css", "reservation.js"]], ["/rooms/register/", ["room-registration.js"]]]) {
+  for (const [route, names] of [["/faq/", ["site.css", "site.js", "room-check.css", "rent-faq-search.js"]], ["/how-it-works/", ["site.css", "site.js", "host-guide.css"]], ["/reservation/", ["site.css", "site.js", "reservation.css", "reservation.js"]], ["/rooms/register/", ["site.js", "renewal/renewal.css", "renewal/common.js", "renewal/search.js", "renewal/apply.js"]]]) {
     const html = await readFile(routeFile(route), "utf8");
     for (const name of names) {
       const bytes = await readFile(path.join(root, "assets", name));
@@ -328,6 +284,7 @@ test("CSS and JavaScript versions match the built bytes", async () => {
     ["room-registration.js", ["room-description.js", "callback.js", "inquiry.js", "room-registration-tools.js", "room-contact.js", "room-registration-progress.js"]],
     ["room-registration-tools.js", ["room-description.js"]],
     ["callback.js", ["inquiry.js"]],
+    ["renewal/apply.js", ["callback.js"]],
   ]) {
     const source = await readFile(path.join(root, "assets", file), "utf8");
     for (const dependency of dependencies) {
@@ -347,4 +304,16 @@ test("the common UI font ships with a full Korean fallback", async () => {
   assert.ok(small.length < full.size / 5);
   assert.ok(css.includes('/assets/fonts/HanjibungSiteText.woff2'));
   assert.ok(css.includes('/assets/fonts/PretendardVariable.woff2'));
+});
+
+test("the renewed pages are complete without scripts and carry no draft wording", async () => {
+  for (const route of [...renewed, "/search/"]) {
+    const html = await readFile(routeFile(route), "utf8");
+    assert.doesNotMatch(html, /시안|회의용|\$\{|undefined/, route);
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, route);
+    assert.match(html, route === "/search/" ? /content="noindex,follow"/ : /content="index,follow"/);
+  }
+  const jobs = await readFile(routeFile("/guide/senior-jobs/"), "utf8");
+  assert.match(jobs, /일자리를 모집하거나 소개하지 않습니다/);
+  assert.match(jobs, /"@type":"Article"/);
 });

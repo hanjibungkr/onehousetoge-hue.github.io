@@ -84,7 +84,7 @@ export function aboutPage() {
           <ul class="about-benefits">${benefits.map(([file, title, detail]) => `
             <li><img src="/assets/figma/${file}" width="44" height="44" alt="" loading="lazy" decoding="async"><div><h3>${title}</h3><p>${detail}</p></div></li>`).join("")}
           </ul>
-          <div class="about-guide-links"><a href="/how-it-works/">학생 소개부터 입주까지 ${icon("arrow")}</a><a href="/#rent-faq">집주인이 자주 묻는 질문 ${icon("arrow")}</a></div>
+          <div class="about-guide-links"><a href="/how-it-works/">학생 소개부터 입주까지 ${icon("arrow")}</a><a href="/faq/">집주인이 자주 묻는 질문 ${icon("arrow")}</a></div>
         </div>
       </div>
     </section>

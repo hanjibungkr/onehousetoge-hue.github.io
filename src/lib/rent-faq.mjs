@@ -12,13 +12,13 @@ const categories = [
 export const rentFaqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "@id": absolute("/#rent-faq"),
-  isPartOf: { "@type": "WebPage", "@id": absolute("/") },
+  "@id": absolute("/faq/#rent-faq"),
+  isPartOf: { "@type": "WebPage", "@id": absolute("/faq/") },
   name: "자주 묻는 질문",
   inLanguage: "ko",
   mainEntity: hostQuestions.map(({ id, question, summary, detail }) => ({
     "@type": "Question",
-    "@id": absolute(`/#${id}`),
+    "@id": absolute(`/faq/#${id}`),
     name: question,
     acceptedAnswer: { "@type": "Answer", text: `${summary}\n\n${detail}` },
   })),
@@ -38,7 +38,7 @@ export function rentFaqSection() {
   return `<section class="rent-faq" id="rent-faq" aria-labelledby="rent-faq-title">
     <div class="host-faq-container" id="faq">
       <header class="host-faq-header">
-        <h2 id="rent-faq-title" class="host-faq-heading">자주 묻는 질문</h2>
+        <h1 id="rent-faq-title" class="host-faq-heading">자주 묻는 질문</h1>
         <p>빈방 준비부터 공동생활, 계약과 정산, 월세 수입에 대한 세금까지 안내합니다.</p>
       </header>
       <div class="host-faq-search" role="search" aria-label="자주 묻는 질문 검색" hidden>

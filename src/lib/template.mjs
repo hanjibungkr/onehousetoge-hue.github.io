@@ -31,7 +31,7 @@ export function icon(name, className = "") {
   return `<svg class="icon ${className}" aria-hidden="true" viewBox="0 0 24 24">${paths[name] || paths.arrow}</svg>`;
 }
 
-export function pageHead({ title, documentTitle, description, path, type = "website", robots = "index,follow", publishedAt, updatedAt, jsonLd = [], publicScripts = true }) {
+export function pageHead({ title, documentTitle, description, path, type = "website", robots = "index,follow", publishedAt, updatedAt, jsonLd = [], publicScripts = true, stylesheet = stylesheetUrl, themeColor = "#8f2929" }) {
   const canonical = absolute(path);
   const fullTitle = documentTitle || (title === site.name ? `${site.name} | 어르신 빈방 활용 무료상담과 세대교류` : `${title} | ${site.name}`);
   const schemas = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
@@ -41,7 +41,7 @@ export function pageHead({ title, documentTitle, description, path, type = "webs
     <meta name="description" content="${escapeHtml(description)}">
     <meta name="robots" content="${robots}">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta name="theme-color" content="#8f2929">
+    <meta name="theme-color" content="${themeColor}">
     <title>${escapeHtml(fullTitle)}</title>
     <link rel="canonical" href="${canonical}">
     ${publicScripts && robots === "index,follow" ? `<script data-directory-entry>
@@ -52,7 +52,7 @@ export function pageHead({ title, documentTitle, description, path, type = "webs
     <link rel="icon" href="/assets/hanjibung-icon-64.png" type="image/png" sizes="64x64">
     <link rel="apple-touch-icon" href="/assets/hanjibung-icon-192.png" sizes="192x192">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="stylesheet" href="${stylesheetUrl}">
+    <link rel="stylesheet" href="${stylesheet}">
     <meta property="og:locale" content="ko_KR">
     <meta property="og:type" content="${type}">
     <meta property="og:site_name" content="${site.name}">
@@ -78,11 +78,11 @@ function roomRegistrationBanner() {
   return `<a class="diagnosis-top-banner" href="/rooms/register/"><img src="/assets/figma/benefit-income.svg" width="30" height="30" alt=""><span>우리 집 빈방 등록하기</span><span class="banner-arrow" aria-hidden="true">→</span></a>`;
 }
 
-const menuItems = [
-  ["/about/", "한지붕 소개"],
-  ["/how-it-works/", "한지붕 활용 방법"],
-  ["/consultation/", "상담 신청하기"],
-  ["/reservation/", "우리 집 빈 방 월세 진단"],
+export const menuItems = [
+  ["/#about", "한지붕 소개"],
+  ["/#how", "이용 방법"],
+  ["/guide/", "어르신 생활 정보"],
+  ["/consultation/", "상담 신청"],
   ["/rooms/register/", "방 등록하기"],
 ];
 
