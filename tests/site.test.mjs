@@ -27,7 +27,7 @@ test("the FAQ page shows the reference categories and the same answers in struct
   assert.deepEqual(filters.map(match => match[1]), ["all", "service", "living", "contract", "tax"]);
   assert.deepEqual(filters.filter(match => match[2] === "true").map(match => match[1]), ["all"]);
   const items = [...body.matchAll(/<details class="rent-faq-item" name="host-questions" id="([^"]+)" data-category="(\w+)"( open)?>([\s\S]*?)<\/details>/g)];
-  const listed = JSON.parse(await readFile(path.join(root, "..", "src/content/host/answers.json"), "utf8")).items.filter(item => item.category !== "search");
+  const listed = JSON.parse(await readFile(path.join(root, "..", "src/content/host/answers.json"), "utf8")).items.filter(item => item.faq);
   assert.deepEqual(items.map(match => match[1]), listed.map(item => item.id));
   assert.equal(items.length, faq.mainEntity.length);
   assert.equal(new Set(items.map(match => match[1])).size, items.length);
@@ -324,8 +324,9 @@ test("answers are kept in one file and unsafe text is rejected before it is publ
   const source = JSON.parse(await readFile(path.join(root, "..", "src/content/host/answers.json"), "utf8"));
   const published = JSON.parse(await readFile(path.join(root, "assets/renewal/answers.json"), "utf8"));
   assert.deepEqual(published.items.map(item => [item.id, item.answer]), source.items.map(item => [item.id, item.answer]));
-  const base = { id: "faq-check", category: "service", question: "확인하는 질문인가요?", answer: "네. 확인하는 답입니다.", links: [], words: [] };
+  const base = { id: "faq-check", category: "service", title: "확인", faq: true, question: "확인하는 질문인가요?", answer: "네. 확인하는 답입니다.", links: [], words: [] };
   assert.deepEqual(checkAnswers([base]), []);
-  for (const change of [{ answer: "" }, { answer: "전화는 010-1234-5678입니다." }, { answer: "<b>굵게</b> 적은 답" }, { words: ["가"] }, { links: [["javascript:alert(1)", "열기"]] }, { category: "other" }, { answer: "임시로 적은 답입니다." }]) assert.ok(checkAnswers([{ ...base, ...change }]).length, JSON.stringify(change));
+  for (const change of [{ answer: "" }, { answer: "전화는 010-1234-5678입니다." }, { answer: "<b>굵게</b> 적은 답" }, { words: ["가"] }, { links: [["javascript:alert(1)", "열기"]] }, { category: "other" }, { category: "search" }, { title: "" }, { question: "" }, { answer: "임시로 적은 답입니다." }]) assert.ok(checkAnswers([{ ...base, ...change }]).length, JSON.stringify(change));
   assert.ok(checkAnswers([base, base]).length);
+  assert.deepEqual(checkAnswers([{ ...base, faq: false, question: "" }]), []);
 });

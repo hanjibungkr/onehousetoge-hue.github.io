@@ -6,7 +6,7 @@ export const answers = JSON.parse(readFileSync(new URL("./answers.json", import.
 const problems = checkAnswers(answers.items);
 if (problems.length) throw new Error(problems.map(({ id, message }) => `${id}: ${message}`).join("\n"));
 
-export const hostQuestions = answers.items.filter(item => item.category !== "search").map(({ answer, ...item }) => {
+export const hostQuestions = answers.items.filter(item => item.faq).map(({ answer, ...item }) => {
   const [summary, ...rest] = answer.split("\n");
   return { ...item, summary, detail: rest.join("\n").trim() };
 });

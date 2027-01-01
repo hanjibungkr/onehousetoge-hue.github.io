@@ -35,7 +35,7 @@ function versionImport(source, file, content = assetText(file)) {
 }
 export const renewalUrl = (file) => assetUrl("renewal/" + file);
 // 공개하는 답. 검색 화면은 answers.js를, AI 서버는 같은 내용의 answers.json을 읽는다.
-export const publicAnswers = { updated: answers.updated, items: answers.items.map(({ id, question, answer, links, words }) => ({ id, question, answer, links, words })) };
+export const publicAnswers = { updated: answers.updated, items: answers.items.map(({ id, title, question, answer, links, words }) => ({ id, title, question, answer, links, words })) };
 export const answersSource = `window.HJ_ANSWERS=${JSON.stringify(publicAnswers.items)};\n`;
 export const answersUrl = assetUrl("renewal/answers.js", answersSource);
 export const applySource = assetText("renewal/apply.js").replace('"../callback.js"', JSON.stringify(callbackScriptUrl.replace("/assets/", "../")));
