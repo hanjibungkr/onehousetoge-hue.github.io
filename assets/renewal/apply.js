@@ -1,7 +1,7 @@
 // 상담과 방 등록을 기존 접수 시트에 저장한다. 서버가 같은 접수번호를 돌려줘야만 완료로 본다.
 import { callbackPayload, callbackAttempt, submitCallback } from "../callback.js?v=59a081dd7c10";
 
-const { endpoint, consentVersion, registrationVersion, phone } = document.body.dataset;
+const { endpoint, consentVersion, registrationVersion, phone, notify } = document.body.dataset;
 
 // 고른 답을 접수 시트의 '등록할 방' 한 칸(80자)에 맞춘다
 export function roomValues(d) {
@@ -22,6 +22,8 @@ window.HJ_SAVE = async (kind, data) => {
   const receipt = await submitCallback(endpoint, waiting[kind]);
   delete waiting[kind];
   window.HJ_RECEIPT = receipt.requestId;
+  // 담당자에게 알린다. 알림이 안 가도 저장은 끝났으므로 손님 화면은 그대로 둔다
+  if (notify) fetch(notify, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: receipt.requestId, room: kind === "방 등록" }), credentials: "omit", keepalive: true }).catch(() => {});
   return receipt.requestId;
 };
 window.HJ_SAVED = (id = window.HJ_RECEIPT) => `접수번호 ${String(id || "").slice(0, 8)}`;

@@ -20,7 +20,7 @@ const guideOf = (id) => guides.items.find((item) => item.id === id);
 const pathOf = (id) => guideOf(id).path;
 
 const data = {
-  kakao: site.kakaoChatUrl, phone: site.phone, ask: inquiries.aiSearch, endpoint: inquiries.endpoint,
+  kakao: site.kakaoChatUrl, phone: site.phone, ask: inquiries.aiSearch, endpoint: inquiries.endpoint, notify: inquiries.notify,
   consentVersion: inquiries.consentVersion, registrationVersion: inquiries.registrationVersion,
 };
 
