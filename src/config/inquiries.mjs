@@ -3,7 +3,7 @@ export const inquiries = Object.freeze({
   endpoint: "https://script.google.com/macros/s/AKfycbwtKlavAORmnOhxRQWAcPmbf6QeM8pz-WT50ehz_0gztxPLHfd_aE3X2uppJJe3so8o/exec",
   roomAssistant: "https://hanjibung-room-assistant.hometo-kr.workers.dev/interpret",
   // AI 검색 서버 주소(https://…/ask). 비어 있으면 정해 둔 답만 쓰고, 단추 이름도 "검색"이 된다.
-  aiSearch: "",
+  aiSearch: "https://hanjibung-ai-search.hometo-kr.workers.dev/ask",
   consentVersion: "2026-09-24",
   registrationVersion: "2026-12-02",
   topics: {

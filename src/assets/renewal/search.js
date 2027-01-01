@@ -29,7 +29,7 @@ const drawReg=()=>{if(step===4){reg.innerHTML=done();return}reg.innerHTML=head(!
 const answer=()=>{if(!O)return '';if(O.wait)return `<p class="ld">알아보고 있습니다</p>`;const K='<a href="/consultation/">매니저에게 물어보기</a>',link=O.link?`<a href="${O.link[0]}">${O.link[1]}</a>`:'';
  if(O.kind==='choose')return `<p class="say">어느 구에 있는 동네인가요?</p><div class="op" style="--n:${O.choose.length}">${O.choose.map(k=>`<button type="button" data-g="${k}">${k}</button>`).join('')}</div>`;
  if(O.kind==='rent')return rent(O.key,O.area)+`<button type="button" class="go" data-a="reg">이 집 방 등록하기</button>`;
- if(O.kind==='question')return `<p class="say">${esc(O.answer)}</p>${O.sub?`<p>${O.sub}</p>`:''}<p class="lk">${link}${O.key?`<button type="button" class="tb" data-a="rent">${esc(O.area)} 월세 보기</button>`:''}${O.link?.[0]==='/consultation/'?'':K}</p>${O.ai?'<p class="ft">AI 답은 틀릴 수 있습니다. 중요한 일은 매니저나 담당 기관에 확인하세요.</p>':''}`;
+ if(O.kind==='question')return `<p class="say">${esc(O.answer)}</p>${O.sub?`<p>${O.sub}</p>`:''}<p class="lk">${link}${O.key?`<button type="button" class="tb" data-a="rent">${esc(O.area)} 월세 보기</button>`:''}${O.link?.[0]==='/consultation/'?'':K}</p>${O.ai?'<p class="ft">AI 답은 틀릴 수 있습니다. 중요한 일은 매니저나 담당 기관에 확인하세요. 전화번호와 주소는 검색 칸에 적지 마세요. <a href="/reservation/privacy/#ai-search">개인정보 안내</a></p>':''}`;
  return `<p class="say">잘 알아듣지 못했습니다.\n동네와 집을 함께 적거나, 궁금한 것을 물어보세요.</p><p class="lk">${K}</p>`};
 const drawFind=()=>{find.innerHTML=head(!!O,O?(HJ_ASK?'AI 검색':'검색 결과'):'무엇이든 물어보세요')+(O?`<div class="an" aria-live="polite">${answer()}</div>`:'')};
 const top=r=>{scrollTo({top:0,behavior:'instant'});r.querySelector('h1').focus({preventScroll:true})};

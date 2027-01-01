@@ -9,7 +9,7 @@ export const pageDates = Object.freeze({
   "/consultation/": "2026-12-31",
   "/rooms/register/": "2026-12-31",
   "/reservation/": "2026-11-21",
-  "/reservation/privacy/": "2026-12-31",
+  "/reservation/privacy/": "2027-01-01",
   "/faq/": answers.updated,
   "/guide/": "2026-12-31",
   "/guide/senior-jobs/": "2026-12-30",
