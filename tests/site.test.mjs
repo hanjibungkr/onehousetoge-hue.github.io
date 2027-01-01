@@ -27,11 +27,12 @@ test("the FAQ page shows the reference categories and the same answers in struct
   assert.deepEqual(filters.map(match => match[1]), ["all", "service", "living", "contract", "tax"]);
   assert.deepEqual(filters.filter(match => match[2] === "true").map(match => match[1]), ["all"]);
   const items = [...body.matchAll(/<details class="rent-faq-item" name="host-questions" id="([^"]+)" data-category="(\w+)"( open)?>([\s\S]*?)<\/details>/g)];
-  assert.equal(items.length, 24);
+  const listed = JSON.parse(await readFile(path.join(root, "..", "src/content/host/answers.json"), "utf8")).items.filter(item => item.category !== "search");
+  assert.deepEqual(items.map(match => match[1]), listed.map(item => item.id));
   assert.equal(items.length, faq.mainEntity.length);
   assert.equal(new Set(items.map(match => match[1])).size, items.length);
   assert.equal(items.filter(match => match[3]).length, 1);
-  assert.deepEqual(filters.slice(1).map(chip => items.filter(item => item[2] === chip[1]).length), [6, 6, 5, 7]);
+  assert.deepEqual(items.map(match => match[2]), listed.map(item => item.category));
   for (const [index, [, id, , , content]] of items.entries()) {
     const question = faq.mainEntity[index];
     assert.equal(question["@id"], "https://hanjibung.kr/faq/#" + id);
@@ -216,7 +217,7 @@ test("the parent and room diagnostic share GA without exposing inquiry details",
     assert.doesNotMatch(content, /googleadservices\.com/);
     const scripts = [...content.matchAll(/<script[^>]+src="([^"]+)"/g)].map((match) => match[1]);
     const expected = ["/assets/site.js", "/assets/analytics.js"];
-    const search = ["rent-data.js", "ai-read.js", "search.js"], own = { "/": [...search, "home.js"], "/search/": search, "/rooms/register/": [...search, "apply.js"], "/consultation/": ["consult.js", "apply.js"] };
+    const search = ["rent-data.js", "ai-read.js", "answers.js", "search.js"], own = { "/": [...search, "home.js"], "/search/": search, "/rooms/register/": [...search, "apply.js"], "/consultation/": ["consult.js", "apply.js"] };
     if (renewed.includes(page.route) || page.route === "/search/") expected.push(...["common.js", ...(own[page.route] || [])].map(name => "/assets/renewal/" + name));
     if (page.route === "/faq/") expected.push("/assets/rent-faq-search.js");
     if (page.route === "/reservation/") expected.push("/assets/diagnosis-prefill.js", "/assets/reservation.js");
@@ -316,4 +317,15 @@ test("the renewed pages are complete without scripts and carry no draft wording"
   const jobs = await readFile(routeFile("/guide/senior-jobs/"), "utf8");
   assert.match(jobs, /일자리를 모집하거나 소개하지 않습니다/);
   assert.match(jobs, /"@type":"Article"/);
+});
+
+test("answers are kept in one file and unsafe text is rejected before it is published", async () => {
+  const { checkAnswers } = await import("../src/lib/answers.mjs");
+  const source = JSON.parse(await readFile(path.join(root, "..", "src/content/host/answers.json"), "utf8"));
+  const published = JSON.parse(await readFile(path.join(root, "assets/renewal/answers.json"), "utf8"));
+  assert.deepEqual(published.items.map(item => [item.id, item.answer]), source.items.map(item => [item.id, item.answer]));
+  const base = { id: "faq-check", category: "service", question: "확인하는 질문인가요?", answer: "네. 확인하는 답입니다.", links: [], words: [] };
+  assert.deepEqual(checkAnswers([base]), []);
+  for (const change of [{ answer: "" }, { answer: "전화는 010-1234-5678입니다." }, { answer: "<b>굵게</b> 적은 답" }, { words: ["가"] }, { links: [["javascript:alert(1)", "열기"]] }, { category: "other" }, { answer: "임시로 적은 답입니다." }]) assert.ok(checkAnswers([{ ...base, ...change }]).length, JSON.stringify(change));
+  assert.ok(checkAnswers([base, base]).length);
 });

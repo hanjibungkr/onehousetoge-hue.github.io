@@ -12,7 +12,7 @@ const files = [
   "src/lib/about-page.mjs", "src/assets/about.css", "src/lib/host-guide-page.mjs", "src/assets/host-guide.css", "src/assets/service-pages.css", "src/lib/rent-faq.mjs", "src/assets/rent-faq-search.js", "src/assets/headline-experiment.js",
   "src/assets/room-check.js", "src/assets/reservation.js", "src/lib/income-calculator.mjs",
   "src/assets/income-calculator.js", "src/assets/income-calculator.css", "src/assets/diagnosis-prefill.js",
-  "src/content/privacy.mjs", "src/lib/template.mjs", "src/assets/site.js",
+  "src/content/privacy.mjs", "src/content/host/answers.json", "src/content/host/faq.mjs", "src/lib/template.mjs", "src/assets/site.js",
   "src/assets/analytics.js", "src/assets/callback.js", "src/lib/callback-form.mjs",
   "src/lib/renewal-pages.mjs", "src/renewal/guide-data.mjs", "src/renewal/home.html", "src/renewal/guides.js", "src/renewal/jobs-content.js",
   ...["common", "apply", "consult", "search", "ai-read", "rent-data", "home"].map((name) => `src/assets/renewal/${name}.js`), "src/assets/renewal/renewal.css",

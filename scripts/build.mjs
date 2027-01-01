@@ -13,7 +13,7 @@ import { rentFaqSchema, rentFaqSection } from "../src/lib/rent-faq.mjs";
 import { absolute, layout, organizationSchema } from "../src/lib/template.mjs";
 import {
   assetText, callbackSource, roomCheckStylesheetUrl, rentFaqSearchUrl, legacyEntryScript, incomeCalculatorStylesheetUrl, incomeCalculatorScriptUrl,
-  diagnosisPrefillScriptUrl, reservationStylesheetUrl, reservationScriptUrl, aboutStylesheetUrl, hostGuideStylesheetUrl, serviceStylesheetUrl, registrationStylesheetUrl, registrationToolsStylesheetUrl, registrationSource, registrationToolsSource, headlineExperiment, applySource,
+  diagnosisPrefillScriptUrl, reservationStylesheetUrl, reservationScriptUrl, aboutStylesheetUrl, hostGuideStylesheetUrl, serviceStylesheetUrl, registrationStylesheetUrl, registrationToolsStylesheetUrl, registrationSource, registrationToolsSource, headlineExperiment, applySource, answersSource, publicAnswers,
 } from "../src/lib/static-assets.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -99,6 +99,8 @@ await writeFile(path.join(out, "assets", "room-registration.js"), registrationSo
 await writeFile(path.join(out, "assets", "room-registration-tools.js"), registrationToolsSource, "utf8");
 await writeFile(path.join(out, "assets", "callback.js"), callbackSource, "utf8");
 await writeFile(path.join(out, "assets", "renewal", "apply.js"), applySource, "utf8");
+await writeFile(path.join(out, "assets", "renewal", "answers.js"), answersSource, "utf8");
+await writeFile(path.join(out, "assets", "renewal", "answers.json"), JSON.stringify(publicAnswers), "utf8");
 
 await writeFile(path.join(out, "build-manifest.json"), JSON.stringify({ generatedAt: new Date().toISOString(), pages: generated.map(({ route, indexable, updatedAt }) => ({ route, indexable, updatedAt })) }, null, 2), "utf8");
 console.log(`Built ${generated.length} HTML files and ${sitemapEntries.length} indexable routes.`);

@@ -5,7 +5,7 @@ import { inquiries } from "../config/inquiries.mjs";
 import { site } from "../config/site.mjs";
 import { stories, pictures } from "../renewal/guide-data.mjs";
 import { absolute, escapeHtml, organizationSchema, pageHead } from "./template.mjs";
-import { applyScriptUrl, assetText, legacyEntryScript, renewalUrl } from "./static-assets.mjs";
+import { applyScriptUrl, assetText, legacyEntryScript, renewalUrl, answersUrl } from "./static-assets.mjs";
 
 const text = (file) => readFileSync(new URL(`../renewal/${file}`, import.meta.url), "utf8");
 const phoneDigits = site.phone.replaceAll("-", "");
@@ -32,7 +32,7 @@ function firstDraw(view, scripts, id) {
   const context = { document, location: { hash: "", pathname: "/", search: "" }, sessionStorage: { getItem: () => null }, matchMedia: () => ({ matches: false }), addEventListener() {}, URL };
   context.window = context;
   vm.createContext(context);
-  for (const file of scripts) vm.runInContext(assetText(`renewal/${file}`), context);
+  for (const file of scripts.filter((name) => name !== "answers.js")) vm.runInContext(assetText(`renewal/${file}`), context);
   return nodes[id].innerHTML;
 }
 
@@ -43,7 +43,7 @@ function page({ route, view, title, description, body, scripts = [], jsonLd = []
     .map(([key, value]) => ` data-${key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())}="${escapeHtml(value)}"`).join("");
   const links = nav.map(([href, label]) => `<a${href === "/rooms/register/" ? ' class="nav-register"' : ""} href="${href}"${href === section ? ' aria-current="page"' : ""}>${label}</a>`).join("");
   const head = pageHead({ documentTitle: title, title, description, path: route, type, robots: indexable ? "index,follow" : "noindex,follow", jsonLd: [organizationSchema, ...jsonLd], stylesheet: renewalUrl("renewal.css"), themeColor: "#1f6be5" });
-  const tags = ["common.js", ...scripts].map((file) => file === "apply.js" ? `<script type="module" src="${applyScriptUrl}"></script>` : `<script src="${renewalUrl(file)}" defer></script>`).join("");
+  const tags = ["common.js", ...scripts].map((file) => file === "apply.js" ? `<script type="module" src="${applyScriptUrl}"></script>` : `<script src="${file === "answers.js" ? answersUrl : renewalUrl(file)}" defer></script>`).join("");
   return { route, indexable, html: `<!doctype html><html lang="ko"><head>${head}${preload}${route === "/" ? legacyEntryScript : ""}</head><body class="wd" data-r="2"${attributes}>
 <a class="skip" href="#main">본문 바로가기</a>
 <header class="site-header"><div class="wrap header-inner"><a class="wordmark" href="/" aria-label="한지붕 첫 화면">한<span>지붕</span></a><button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav">메뉴</button><nav class="main-nav" id="main-nav" aria-label="주 메뉴">${links}</nav></div></header>
@@ -75,7 +75,7 @@ function guideStory(s) {
 }
 
 export function renewalPages() {
-  const search = ["rent-data.js", "ai-read.js", "search.js"];
+  const search = ["rent-data.js", "ai-read.js", "answers.js", "search.js"];
   const draw = (view, id) => firstDraw(view, ["common.js", ...search], id);
   const home = text("home.html")
     .replace("${search}", () => draw("home", "hero-search")).replace("${kakao}", site.kakaoChatUrl)

@@ -1,6 +1,7 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { banned } from "../src/lib/answers.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const target = path.resolve(root, process.argv[2] || "dist");
@@ -24,7 +25,6 @@ const roomTransport = await readFile(path.join(target, "assets", "reservation.js
 const verifiedRoomEndpoint = /const endpoint = "https:\/\/hanjibung-room-api\.vercel\.app\/api\/inquiries"/.test(roomTransport);
 // A truthful program planning status is not an empty-page placeholder.
 // Specific research-state regression tests guard against inflated service claims.
-const banned = ["하루 한 말씀", "무료 사주풀이", "50+ 인연마당", "성경", "묵상", "운세", "소개팅", "데이팅", "오픈채팅", "추후 안내", "임시", "샘플", "lorem ipsum", "TODO", "TBD", "example.com", "test@"];
 
 function resolveInternal(href) {
   if (href === "/") return path.join(target, "index.html");

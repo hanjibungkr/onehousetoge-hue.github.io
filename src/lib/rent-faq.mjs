@@ -20,12 +20,12 @@ export const rentFaqSchema = {
     "@type": "Question",
     "@id": absolute(`/faq/#${id}`),
     name: question,
-    acceptedAnswer: { "@type": "Answer", text: `${summary}\n\n${detail}` },
+    acceptedAnswer: { "@type": "Answer", text: detail ? `${summary}\n\n${detail}` : summary },
   })),
 };
 
 function renderQuestion({ id, category, question, summary, detail, links = [] }, index) {
-  const paragraphs = detail.split("\n\n").map(text => `<p class="host-faq-answer-detail">${escapeHtml(text)}</p>`).join("");
+  const paragraphs = detail.split(/\n+/).filter(Boolean).map(text => `<p class="host-faq-answer-detail">${escapeHtml(text)}</p>`).join("");
   const resources = links.map(([url, label]) => `<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`).join("");
   return `<details class="rent-faq-item" name="host-questions" id="${id}" data-category="${category}"${index === 0 ? " open" : ""}>
     <summary class="host-faq-question"><span class="host-faq-question-mark" aria-hidden="true">Q</span><span class="host-faq-question-text">${escapeHtml(question)}</span><span class="host-faq-arrow" aria-hidden="true"></span></summary>

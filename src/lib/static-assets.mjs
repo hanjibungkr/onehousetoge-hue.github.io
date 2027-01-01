@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { answers } from "../content/host/faq.mjs";
 
 export function assetText(file) {
   return readFileSync(new URL(`../assets/${file}`, import.meta.url), "utf8").replaceAll("\r\n", "\n");
@@ -33,6 +34,10 @@ function versionImport(source, file, content = assetText(file)) {
   return source.replace(JSON.stringify("./" + file), JSON.stringify(assetUrl(file, content).replace("/assets/", "./")));
 }
 export const renewalUrl = (file) => assetUrl("renewal/" + file);
+// 공개하는 답. 검색 화면은 answers.js를, AI 서버는 같은 내용의 answers.json을 읽는다.
+export const publicAnswers = { updated: answers.updated, items: answers.items.map(({ id, question, answer, links, words }) => ({ id, question, answer, links, words })) };
+export const answersSource = `window.HJ_ANSWERS=${JSON.stringify(publicAnswers.items)};\n`;
+export const answersUrl = assetUrl("renewal/answers.js", answersSource);
 export const applySource = assetText("renewal/apply.js").replace('"../callback.js"', JSON.stringify(callbackScriptUrl.replace("/assets/", "../")));
 export const applyScriptUrl = assetUrl("renewal/apply.js", applySource);
 export const registrationToolsSource = versionImport(assetText("room-registration-tools.js"), "room-description.js");
