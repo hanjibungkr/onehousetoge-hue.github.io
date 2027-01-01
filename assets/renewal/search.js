@@ -7,8 +7,10 @@ const F={home:['건물 종류를 알려주세요',Object.keys(PIC),1],with:['지
 const STEP=[['area','home','with'],['bath','desk','air','bed'],['tel','ok']];
 const EX=['공릉동 아파트 작은방 하나 비어 있어요','홍대 근처 월세 얼마예요?','월세 받으면 기초연금이 줄어드나요?'];
 const LINK={jobs:['/guide/senior-jobs/','노인 일자리 글 읽기'],living:['/guide/retirement-living-cost/','생활비에 보탤 방법 읽기'],rent:['/area/gongneung/','공릉동 월세 글 읽기'],share:['/homeshare/','대학생과 함께 살기 글 읽기'],family:['/guide/for-family/','부모님 댁 빈방 글 읽기']};
-// 서버(진짜 AI)가 없을 때 쓰는 답
-const TOPIC={pension:['월세를 받으면 기초연금이 줄 수 있습니다. 월세가 소득에 더해지기 때문입니다.','계약하기 전에 국민연금공단 <a href="tel:1355">1355</a>에 먼저 물어보세요.','/guide/retirement-living-cost/'],tax:['부부 합쳐 집이 한 채이고 기준시가가 12억 원 이하면 월세 소득에 세금이 없습니다(국세청, 2026년 귀속).','집이 두 채 이상이거나 12억 원을 넘으면 세금 대상입니다.','/guide/for-family/'],jobs:['노인공익활동은 한 달 30시간에 29만 원입니다(성남시 2027년 공고).','한지붕은 일자리를 모집하거나 소개하지 않습니다. 신청은 <a href="tel:15443388">1544-3388</a>에 물어보세요.','/guide/senior-jobs/'],living:['생활비에 보탤 방법은 기초연금, 주택연금, 노인 일자리, 빈방 월세 네 가지가 있습니다.','어느 하나가 모두에게 맞지는 않습니다.','/guide/retirement-living-cost/'],meal:['식사와 빨래는 각자 합니다.','대학생은 간병인이나 가사도우미가 아닙니다.','/homeshare/'],who:['학생 소개서를 읽고 직접 만나 보십니다.','함께 살지는 집주인이 마지막에 정합니다.','/homeshare/'],rule:['귀가 시간과 손님 방문 같은 약속은 서로 정해 종이에 적어 둡니다.','입주한 뒤에도 매니저가 학생과 조율합니다.','/homeshare/'],fix:['지금 모습 그대로 말씀해 주세요.','방을 어떻게 준비할지 매니저와 함께 정합니다.','/consultation/','상담하러 가기'],share:['어르신 댁의 빈방에 대학생이 들어와 함께 사는 것입니다.','부엌과 화장실을 같이 쓰는 경우가 많고, 식사와 빨래는 각자 합니다.','/homeshare/'],call:['카카오톡이나 전화로 바로 물어보실 수 있습니다.','매일 오전 10시부터 오후 6시까지 상담합니다.','/consultation/','상담하러 가기']};
+// 답은 src/content/host/answers.json 한 곳에서 고친다(한지붕 답변 관리 앱). 적어 둔 말이 나오면 그 답, 아니면 주제별 답을 쓴다
+const ANS=()=>window.HJ_ANSWERS||[],flat=s=>s.replace(/\s/g,'');
+const find1=o=>{const t=flat(o.text);let m,n=0;if((!o.key&&!o.choose)||o.ask)for(const x of ANS())for(const w of x.words){const k=flat(w);if(k.length>n&&t.includes(k)){m=x;n=k.length}}return m||(o.topic&&ANS().find(x=>x.id==='topic-'+o.topic))};
+const phones=s=>esc(s).replace(/\n+/g,'<br>').replace(/\b(1355|1544-3388|1688-8114)\b/g,n=>`<a href="tel:${n.replace('-','')}">${n}</a>`);
 let step=1,D={},O=null,turn=0,sending=false;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tel=s=>/^(010\d{8}|01[16789]\d{7,8}|02\d{7,8}|0[3-6][1-5]\d{7,8}|070\d{8})$/.test(String(s||'').replace(/[\s()-]/g,'')),bad=k=>k==='tel'?!tel(D.tel):!D[k];
@@ -44,11 +46,11 @@ const toRoom=()=>{D={tel:D.saved?'':D.tel,ok:D.saved?false:D.ok,area:O.area,key:
 const start=()=>{HJ_EVENT('room_registration_start');goStep(STEP[0].some(bad)?1:STEP[1].some(bad)?2:3)};
 const ROOM=/비어|비었|비는|빈 ?방|남는|남아|남았|내놓|내주|내어|등록|빌려|세 ?놓|세를? ?주/;
 // 규칙만으로 분명한 말은 AI를 부르지 않는다(바로 나오고 사용량도 들지 않는다)
-const local=o=>{const say=o.home||o.with||o.room||o.count||ROOM.test(o.text);if(o.topic)return 'question';if(o.choose)return 'choose';if(o.area)return say?'room':'rent';return ''};
+const local=o=>{const say=o.home||o.with||o.room||o.count||ROOM.test(o.text);if(o.hit)return 'question';if(o.choose)return 'choose';if(o.area)return say?'room':'rent';return ''};
 const sure=o=>!o.topic&&o.key!==undefined&&o.text.length<=60&&!/왜|어떻|무엇|뭐|누가|언제|되나|괜찮|가능|않나|인가|까요|규칙|계약|보증금/.test(o.text.replace(/얼마[^ ]*/g,''))||!!o.choose&&o.text.length<=30;
 const finish=()=>{if(O.kind==='room')toRoom();else{if(O.kind==='rent')HJ_EVENT('rent_range_view');go('search')}};
 const search=async t=>{const o=A.read(t);if(!o.text){document.querySelector('[data-view]:not([hidden]) .sb input')?.focus();return}
- O=o;O.kind=local(o)||'none';
+ O=o;O.hit=find1(o);O.kind=local(o)||'none';
  const ask=HJ_ASK&&!sure(o);
  // 방 이야기는 방 등록 화면으로, 나머지는 검색 화면으로 넘긴다. 적은 말은 주소에 남기지 않는다
  if(VIEW!=='search'&&(ask||O.kind!=='room')){hand('search',o.text);return}
@@ -58,7 +60,7 @@ const search=async t=>{const o=A.read(t);if(!o.text){document.querySelector('[da
    O.kind=x.kind==='room'||x.kind==='rent'?(O.choose&&!O.key?'choose':O.area?x.kind:'question'):'question';O.ai=1;O.answer=x.answer||'그 내용은 매니저가 직접 알려 드리겠습니다.';O.link=LINK[x.link]}
   else fallback();finish();return}
  fallback();finish()};
-const fallback=()=>{if(O.kind==='question'&&O.topic){const [a,b,l,n]=TOPIC[O.topic];O.answer=a;O.sub=b;O.link=[l,n||'자세히 읽기']}else if(O.kind==='none'&&(O.home||O.room||O.count||ROOM.test(O.text))){O.kind='question';O.answer='어느 동네인지 함께 적어 주세요.';O.sub='예: 공릉동, 노원역 근처, 과기대 앞'}};
+const fallback=()=>{if(O.kind==='question'&&O.hit){const [a,...b]=O.hit.answer.split('\n');O.answer=a;O.sub=phones(b.join('\n').trim());O.link=O.hit.links[0]&&O.hit.links[0].map(esc)}else if(O.kind==='none'&&(O.home||O.room||O.count||ROOM.test(O.text))){O.kind='question';O.answer='어느 동네인지 함께 적어 주세요.';O.sub='예: 공릉동, 노원역 근처, 과기대 앞'}};
 const save=()=>reg.querySelectorAll('[data-f] [name^="g-"]').forEach(e=>{const k=e.name.slice(2);if(e.type==='radio'){if(e.checked)D[k]=e.value}else if(e.type==='checkbox')D[k]=e.checked;else{const x=e.value.trim();if(k==='area'){if(x!==(D.area||'')){const o=A.read(x);D.key=o.choose?'':o.key||'';D.area=o.area||x}}else D[k]=x}});
 const ok=need=>{save();let f;need.forEach(k=>{const e=reg.querySelector(`[name="g-${k}"]`),b=bad(k);reg.querySelector('#e-'+k).textContent=b?MSG[k]||'하나를 눌러 주세요.':'';if(e.type!=='radio')e.setAttribute('aria-invalid',b);if(b&&!f)f=e});if(f){f.focus({preventScroll:true});f.closest('.q,label').scrollIntoView({block:'center',behavior:'instant'})}return !f};
 const send=async()=>{if(sending)return;sending=true;const b=reg.querySelector('[data-f] .go');b.textContent='보내는 중';try{const {ok:_,key,...d}=D;D.receipt=await HJ_SAVE('방 등록',d);D.saved=1;HJ_EVENT('room_registration_complete');goStep(4)}catch(x){b.textContent='신청하기';reg.querySelector('#e-send').textContent=HJ_FAIL(x)}finally{sending=false}};
