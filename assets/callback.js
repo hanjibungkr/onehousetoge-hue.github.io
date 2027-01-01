@@ -1,4 +1,4 @@
-import { validateInquiryInput, send, recordHostConsultationConversion, roomRegistrationVersion } from "./inquiry.js?v=4c458da5dead";
+import { validateInquiryInput, send, recordHostConsultationConversion, roomRegistrationVersion } from "./inquiry.js?v=5233a0385af6";
 
 function contactNumber(value) {
   const raw = String(value || "").trim();

@@ -40,7 +40,7 @@ export async function send(endpoint, payload) {
 // The caller must pass the receipt returned by send() after a verified submit.
 // The selected topic is used locally and is never included in the Ads event.
 export async function recordHostConsultationConversion(receipt, payload) {
-  const hostTopics = new Set(['빈방·유휴공간 활용', '공동생활 준비', '가족과 생활규칙']);
+  const hostTopics = new Set(['빈방·유휴공간 활용', '공동생활 준비', '가족과 생활규칙', '방 등록']);
   if (payload?.action !== 'submit' || receipt?.kind !== 'consultation'
     || payload.kind !== receipt.kind || payload.requestId !== receipt.requestId
     || !hostTopics.has(payload.topic)) return;

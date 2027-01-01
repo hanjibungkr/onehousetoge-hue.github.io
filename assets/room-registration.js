@@ -1,6 +1,6 @@
 import { offlineRoomTurn, requiredFields, roomChatPrivate, roomFields, splitRoomPrivateInput, visitAddressError } from "./room-description.js?v=8e83558a0559";
-import { callbackAttempt, callbackPayload, submitCallback } from "./callback.js?v=59a081dd7c10";
-import { validateInquiryInput } from "./inquiry.js?v=4c458da5dead";
+import { callbackAttempt, callbackPayload, submitCallback } from "./callback.js?v=3e31b795bcfb";
+import { validateInquiryInput } from "./inquiry.js?v=5233a0385af6";
 import { mountRoomTools } from "./room-registration-tools.js?v=5ee64f794597";
 import { formatContactPhone, parseContactPhone } from "./room-contact.js?v=6c91ed893c3b";
 import { trackRegistrationProgress } from "./room-registration-progress.js?v=573565f98348";

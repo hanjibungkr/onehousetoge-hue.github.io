@@ -1,5 +1,5 @@
 // 상담과 방 등록을 기존 접수 시트에 저장한다. 서버가 같은 접수번호를 돌려줘야만 완료로 본다.
-import { callbackPayload, callbackAttempt, submitCallback } from "../callback.js?v=59a081dd7c10";
+import { callbackPayload, callbackAttempt, submitCallback } from "../callback.js?v=3e31b795bcfb";
 
 const { endpoint, consentVersion, registrationVersion, phone, notify } = document.body.dataset;
 

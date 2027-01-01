@@ -226,5 +226,5 @@ test('registration accepts room details in the existing sheet contract and measu
   t.mock.method(globalThis,'fetch',async()=>({ok:true,type:'basic',json:async()=>({ok:true,...receipt})}));
   await submitCallback(inquiries.endpoint,data);
   assert.deepEqual(events,[['event','room_registration_complete',{send_to:'G-58PJ9VG8GC'}]]);
-  assert.deepEqual(ads,[]);
+  assert.deepEqual(ads,[id]);
 });
