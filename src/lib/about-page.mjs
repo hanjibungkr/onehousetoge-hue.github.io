@@ -22,7 +22,7 @@ export function aboutPage() {
             <p>빈방을 내어준 어르신과 대학생은 어떻게 식구가 될까요? MBC ‘현장 36.5’가 두 세대의 일상을 담고, 김현수 대표에게 서로 안심하고 살 수 있는 방법을 물었습니다.</p>
           </div>
           <a class="about-broadcast" href="https://www.youtube.com/watch?v=DdCxyz9kNs4" aria-label="MBC 뉴스데스크 현장 36.5 보도 영상 보기, 유튜브">
-            <img src="/assets/host/mbc-newsdesk-preview.webp" width="1280" height="720" alt="" fetchpriority="high" decoding="async">
+            <img src="/assets/host/mbc-newsdesk-preview.webp" width="1280" height="720" alt="MBC 뉴스데스크 현장 36.5 보도 화면, 어르신과 대학생의 한집살이" fetchpriority="high" decoding="async">
             <span class="about-film-caption">
               <span class="about-play" aria-hidden="true"></span>
               <span><strong>MBC 보도 영상 보기</strong><small>뉴스데스크 · 현장 36.5</small></span>

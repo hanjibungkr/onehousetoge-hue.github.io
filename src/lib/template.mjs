@@ -106,7 +106,7 @@ export function footer() {
     <footer class="site-footer">
       <div class="container footer-grid">
         <div class="footer-intro">
-          <a class="brand footer-brand" href="/" aria-label="한지붕 HANJIBUNG 홈페이지"><img class="site-brand-logo" src="/assets/hanjibung-logo-256.png" width="56" height="51" alt=""><span><strong>${site.name}</strong> <small>${site.englishName}</small></span></a>
+          <a class="brand footer-brand" href="/" aria-label="한지붕 HANJIBUNG 홈페이지"><img class="site-brand-logo" src="/assets/hanjibung-logo-256.png" width="56" height="51" alt="비영리단체 한지붕 로고"><span><strong>${site.name}</strong> <small>${site.englishName}</small></span></a>
           <p>${site.footerDescription}</p>
         </div>
         <div class="footer-contact"><h2>단체 정보</h2><dl><div><dt>고유번호</dt><dd>${site.registrationNumber}</dd></div><div><dt>대표자</dt><dd>${site.representative}</dd></div><div><dt>소재지</dt><dd>${site.address}</dd></div><div><dt>전화</dt><dd><a href="${site.phoneHref}">${site.phone}</a></dd></div><div><dt>이메일</dt><dd><a href="${site.emailHref}">${site.email}</a></dd></div></dl></div>
