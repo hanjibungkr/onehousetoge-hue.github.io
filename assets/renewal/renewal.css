@@ -353,3 +353,5 @@ body.wd .hj .an .lk{margin-top:44px}body.wd .hj .an .ft{margin-top:36px}.hj .an 
 .cs dl{margin:6px 0 4px;font-size:16.5px}.cs dl div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:5px 0}.cs dt{color:#5b6473}.cs dd{margin:0}.cs details p{font-size:16.5px!important;padding:4px 0!important;margin:0}
 .cs+.er,.cs .er{margin:4px 0 0 42px}.cs .er:empty{margin:0}.cs dd a{color:#1454bd!important;text-decoration:underline!important;text-underline-offset:4px}#talk .cs{margin-bottom:22px}
 @media(max-width:800px){.cs dl div{grid-template-columns:76px minmax(0,1fr)}.cs details[open]{padding-left:0!important}.cs .ci label{min-width:100%}.cs .ci details{padding-left:42px!important}}
+/* 체크 칸과 글자만 눌린다. 칸 아래 빈 곳은 눌리지 않는다 */
+.cs label{gap:0!important;pointer-events:none;cursor:default!important}.cs label>input,.cs label>span{pointer-events:auto;cursor:pointer!important}.cs label>span{padding-left:14px}
