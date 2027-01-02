@@ -355,3 +355,5 @@ body.wd .hj .an .lk{margin-top:44px}body.wd .hj .an .ft{margin-top:36px}.hj .an 
 @media(max-width:800px){.cs dl div{grid-template-columns:76px minmax(0,1fr)}.cs details[open]{padding-left:0!important}.cs .ci label{min-width:100%}.cs .ci details{padding-left:42px!important}}
 /* 체크 칸과 글자만 눌린다. 칸 아래 빈 곳은 눌리지 않는다 */
 .cs label{gap:0!important;pointer-events:none;cursor:default!important}.cs label>input,.cs label>span{pointer-events:auto;cursor:pointer!important}.cs label>span{padding-left:14px}
+/* 시험용 기기 표시 알림. 손님에게는 나오지 않는다 */
+.tm{width:min(440px,calc(100vw - 40px));box-sizing:border-box;margin:auto;padding:28px;border:0;border-radius:18px;color:#14181f;background:#fff;font-size:18px;line-height:1.6}.tm::backdrop{background:#0008}.tm h2{margin:0 0 10px;font-size:23px;line-height:1.35}.tm p{margin:0}.tm form>div{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}.tm button{min-height:50px;padding:0 20px;border:1px solid #b5bcc8;border-radius:12px;background:#fff;color:#14181f;font:700 17px/1 inherit;font-family:inherit;cursor:pointer}.tm button[value=ok]{border-color:#1f6be5;background:#1f6be5;color:#fff}

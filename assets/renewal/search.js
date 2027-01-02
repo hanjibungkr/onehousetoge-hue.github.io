@@ -37,7 +37,7 @@ const done=()=>`<div class="dn"><h1 tabindex="-1">신청되었습니다</h1><p c
 const drawReg=()=>{if(step===4){reg.innerHTML=done();return}reg.innerHTML=head(!!D.area,D.area?'빈방 등록하기':'우리 집 빈방 이야기를 적어 주세요')+(D.area?`<div class="an">${rent(D.key,D.area)}</div>`:'')+steps();grows()};
 // 검색 결과(방 내놓기가 아닌 말)
 const HP=()=>`<div class="hp"><p>매니저에게 바로 물어보세요<small>매일 오전 10시부터 오후 6시까지</small></p><div><a class="k" href="${HJ.KAKAO}" target="_blank" rel="noopener noreferrer">카카오톡</a><a href="tel:${HJ.PHONE.replace(/-/g,'')}">전화 걸기</a><a href="/rooms/register/">방 등록하기</a></div></div>`,TRY=()=>`<div class="tryq"><p>이렇게 물어보세요</p>${ex()}</div>`;
-const answer=()=>{if(!O)return '';if(O.wait)return `<p class="ld">알아보고 있습니다</p>`;return (O.over?'<p class="over">오늘은 미리 적어 둔 답으로 알려 드립니다.</p>':'')+body()+(O.help?HP():'')};
+const answer=()=>{if(!O)return '';if(O.wait)return `<p class="ld">알아보고 있습니다</p>`;return (O.over?'<p class="over">오늘은 미리 적어 둔 답으로 알려 드립니다.</p>':'')+body()+(O.test?'<p class="ft">시험용으로 표시한 기기라 이 질문은 쌓이지 않았습니다.</p>':'')+(O.help?HP():'')};
 const body=()=>{const K=O.help?'':'<a href="/consultation/">매니저에게 물어보기</a>',link=O.link?`<a href="${O.link[0]}">${O.link[1]}</a>`:'';
  if(O.kind==='choose')return `<p class="say">어느 구에 있는 동네인가요?</p><div class="op" style="--n:${O.choose.length}">${O.choose.map(k=>`<button type="button" data-g="${k}">${k}</button>`).join('')}</div>`;
  if(O.kind==='rent'){const many=O.keys?.length>1;return (O.ai&&O.answer?`<p class="say">${esc(O.answer)}</p>`:'')+(many?rents(O.keys):rent(O.key,O.area))+`<button type="button" class="go" data-a="reg">${many?'내 빈방 등록하기':'이 집 방 등록하기'}</button>`+(O.ai?FT:'')}
@@ -70,7 +70,7 @@ const search=async t=>{const o=A.read(t);if(!o.text){document.querySelector('[da
  // 방 이야기는 방 등록 화면으로, 나머지는 검색 화면으로 넘긴다. 적은 말은 주소에 남기지 않는다
  if(VIEW!=='search'&&(ask||O.kind!=='room')){hand('search',o.text);return}
  HJ_EVENT('ai_search');const my=++turn;
- if(ask){O.wait=1;go('search');let x=null;try{x=await HJ_POST(HJ_ASK,{q:o.text});tick(used+1);O.help=used+1>=HELP}catch{O.help=O.down=1}if(my!==turn)return;delete O.wait;
+ if(ask){O.wait=1;go('search');let x=null;try{x=await HJ_POST(HJ_ASK,{q:o.text,...(HJ.TEST()&&{test:true})});O.test=x.test===true;tick(used+1);O.help=used+1>=HELP}catch{O.help=O.down=1}if(my!==turn)return;delete O.wait;
   if(x){const ks=[...new Set(x.areas||[])].filter(k=>k in HJ_RENT.dong&&A.rent(k)),p=x.area?A.read(x.area):{};if(ks.length){delete O.choose;O.keys=ks;if(!ks.includes(O.key))O.key=ks[0];O.area=O.key.split(' ')[1]}else if(p.key){O.key=p.key;O.area=p.area}else if(p.choose&&!O.key){O.choose=p.choose}else if(x.area&&!O.area)O.area=x.area;for(const k in F)if(F[k][1].includes(x[k]))O[k]=x[k];
    O.kind=x.kind==='room'||x.kind==='rent'?(O.choose&&!O.key?'choose':O.area?x.kind:'question'):'question';O.ai=1;O.odd=x.kind==='other';if(O.kind==='rent'&&!O.key)O.kind='question';O.answer=(O.kind==='rent'&&!priced(x.answer,O.keys||[O.key])?'':x.answer)||(O.kind==='rent'?'':'그 내용은 매니저가 직접 알려 드리겠습니다.');O.link=LINK[x.link]}
   else fallback();finish();return}

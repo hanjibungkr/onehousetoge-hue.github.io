@@ -13,6 +13,15 @@ document.addEventListener('change',e=>{const c=e.target.closest?.('.cs');if(!c)r
 // AI 검색 서버 주소. src/config/inquiries.mjs의 aiSearch가 비어 있으면 정해 둔 답만 쓴다.
 window.HJ_ASK=d.ask||'';
 window.HJ_POST=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b),credentials:'omit',referrerPolicy:'origin',signal:AbortSignal.timeout(50000)});if(!r.ok)throw Error(r.status);return r.json()};
+// 시험용 기기 표시: 우리 기기에서 hanjibung.kr/#test-on 을 한 번 열면, 그 브라우저에서 한 질문은 질문 데이터에 쌓이지 않는다
+const TK='hanjibung.test.v1';
+window.HJ.TEST=()=>{try{return localStorage.getItem(TK)==='1'}catch{return false}};
+const mark=()=>{if(location.hash!=='#test-on')return;history.replaceState(null,'',location.pathname+location.search);try{localStorage.setItem(TK,'1')}catch{}
+document.querySelector('.tm')?.remove();const m=document.createElement('dialog');m.className='tm';
+m.innerHTML=HJ.TEST()?'<form method="dialog"><h2>시험용 기기로 표시했습니다</h2><p>이 브라우저에서 AI 검색에 묻는 것은 질문 데이터에 쌓이지 않습니다. 답은 똑같이 나옵니다.</p><div><button value="off">표시 풀기</button><button value="ok" autofocus>확인</button></div></form>':'<form method="dialog"><h2>표시하지 못했습니다</h2><p>이 브라우저가 저장을 막고 있습니다. 개인정보 보호 창이 아닌 보통 창에서 다시 열어 주세요.</p><div><button value="ok" autofocus>확인</button></div></form>';
+m.addEventListener('close',()=>{if(m.returnValue==='off'){try{localStorage.removeItem(TK)}catch{}m.querySelector('form').innerHTML='<h2>표시를 풀었습니다</h2><p>이제 이 브라우저에서 묻는 것도 질문 데이터에 쌓입니다.</p><div><button value="ok" autofocus>확인</button></div>';m.returnValue='';m.showModal()}else m.remove()});
+document.body.append(m);m.showModal()};
+document.addEventListener('DOMContentLoaded',()=>{mark();window.addEventListener('hashchange',mark)});
 // 상담 시간(10~18시) 안에서 지킬 수 있는 날만 말한다
 window.HJ_DAY=(when,h)=>{const today=when==='오전'?h<11:h<18;return (today?'오늘 ':'내일 ')+(when==='아무 때나'?'안에':when+'에')};
 // 접수 완료 기록은 접수 서버가 저장을 확인한 뒤 callback.js가 남긴다. 여기서는 이름만 보내고 적은 말은 보내지 않는다.
