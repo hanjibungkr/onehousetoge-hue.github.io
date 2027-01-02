@@ -8,10 +8,9 @@ import { adminEntry } from "../src/lib/admin-entry.mjs";
 import { aboutPage } from "../src/lib/about-page.mjs";
 import { hostGuidePage } from "../src/lib/host-guide-page.mjs";
 import { renewalPages } from "../src/lib/renewal-pages.mjs";
-import { rentFaqSchema, rentFaqSection } from "../src/lib/rent-faq.mjs";
 import { absolute, layout, organizationSchema } from "../src/lib/template.mjs";
 import {
-  assetText, callbackSource, roomCheckStylesheetUrl, rentFaqSearchUrl, legacyEntryScript, movedPages, incomeCalculatorStylesheetUrl, incomeCalculatorScriptUrl,
+  assetText, callbackSource, legacyEntryScript, movedPages, incomeCalculatorStylesheetUrl, incomeCalculatorScriptUrl,
   aboutStylesheetUrl, hostGuideStylesheetUrl, serviceStylesheetUrl, registrationStylesheetUrl, registrationToolsStylesheetUrl, registrationSource, registrationToolsSource, headlineExperiment, applySource, answersSource, publicAnswers,
 } from "../src/lib/static-assets.mjs";
 
@@ -38,11 +37,6 @@ async function emit(route, html, { indexable = true, moved, updatedAt = pageDate
 }
 
 for (const { route, html, indexable } of renewalPages()) await emit(route, html, { indexable });
-await emit("/faq/", layout({
-  title: "집주인이 자주 묻는 질문",
-  description: "빈방에 대학생을 들일 때 집주인이 자주 묻는 준비, 공동생활, 계약과 정산, 월세 수입 세금 질문에 답합니다.",
-  path: "/faq/", body: rentFaqSection(), bodyClass: "room-check-page", showDiagnosisDock: false, jsonLd: [organizationSchema, rentFaqSchema],
-}).replace("</head>", `<link rel="stylesheet" href="${roomCheckStylesheetUrl}"><script src="${rentFaqSearchUrl}" defer></script></head>`));
 for (const [route, target] of Object.entries(movedPages)) await emit(route, `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>옮긴 페이지 | 한지붕</title><link rel="canonical" href="${absolute(target)}">${legacyEntryScript}<noscript><meta http-equiv="refresh" content="0;url=${target}"></noscript></head>
 <body><p>페이지를 옮겼습니다. <a href="${target}">새 페이지 열기</a></p></body></html>`, { indexable: false, moved: target });

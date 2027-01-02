@@ -8,40 +8,33 @@ import { movedPages } from "../src/lib/static-assets.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist");
 const guideRoutes = ["/guide/", "/guide/senior-jobs/", "/guide/retirement-living-cost/", "/guide/for-family/", "/area/gongneung/", "/homeshare/"];
-const renewed = ["/", "/consultation/", "/rooms/register/", ...guideRoutes];
-const routes = [...renewed, "/faq/", "/about/", "/how-it-works/", "/reservation/privacy/"];
+const renewed = ["/", "/consultation/", "/rooms/register/", "/faq/", ...guideRoutes];
+const routes = [...renewed, "/about/", "/how-it-works/", "/reservation/privacy/"];
 const routeFile = (route) => route === "/" ? path.join(root, "index.html") : path.join(root, route.replace(/^\//, ""), "index.html");
 
-test("the FAQ page shows the reference categories and the same answers in structured data", async () => {
+test("the FAQ page opens with AI search and keeps every answer, its address and the structured data", async () => {
   const html = await readFile(routeFile("/faq/"), "utf8");
-  const section = html.match(/<section class="rent-faq"[^>]+>([\s\S]*?)<\/section><\/main>/);
-  assert.ok(section, "FAQ is server-rendered as the page body");
-  const body = section[1];
-  assert.match(body, /id="rent-faq-query"/);
-  const schemas = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(match => JSON.parse(match[1]));
-  const faqs = schemas.filter(schema => schema["@type"] === "FAQPage");
+  const body = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+  assert.match(body, /<form class="sb" data-s[^>]*role="search">/);
+  const faqs = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(match => JSON.parse(match[1])).filter(schema => schema["@type"] === "FAQPage");
   assert.equal(faqs.length, 1);
   const [faq] = faqs;
   assert.equal(faq["@id"], "https://hanjibung.kr/faq/#rent-faq");
-  assert.equal(faq.name, body.match(/<h1 id="rent-faq-title"[^>]*>([^<]+)<\/h1>/)[1]);
-  const filters = [...body.matchAll(/<button[^>]+id="faq-category-(\w+)"[^>]+aria-pressed="(true|false)"/g)];
-  assert.deepEqual(filters.map(match => match[1]), ["all", "service", "living", "contract", "tax"]);
-  assert.deepEqual(filters.filter(match => match[2] === "true").map(match => match[1]), ["all"]);
-  const items = [...body.matchAll(/<details class="rent-faq-item" name="host-questions" id="([^"]+)" data-category="(\w+)"( open)?>([\s\S]*?)<\/details>/g)];
   const listed = JSON.parse(await readFile(path.join(root, "..", "src/content/host/answers.json"), "utf8")).items.filter(item => item.faq);
-  assert.deepEqual(items.map(match => match[1]), listed.map(item => item.id));
-  assert.equal(items.length, faq.mainEntity.length);
-  assert.equal(new Set(items.map(match => match[1])).size, items.length);
-  assert.equal(items.filter(match => match[3]).length, 1);
-  assert.deepEqual(items.map(match => match[2]), listed.map(item => item.category));
-  for (const [index, [, id, , , content]] of items.entries()) {
-    const question = faq.mainEntity[index];
-    assert.equal(question["@id"], "https://hanjibung.kr/faq/#" + id);
-    assert.equal(question["@type"], "Question");
-    assert.equal(question.acceptedAnswer["@type"], "Answer");
-    assert.equal(content.match(/class="host-faq-question-text">([^<]+)<\/span>/)[1], escapeHtml(question.name));
-    const paragraphs = [...content.matchAll(/<p class="host-faq-answer-(?:summary|detail)">([^<]+)<\/p>/g)];
-    assert.equal(paragraphs.map(match => match[1]).join("\n\n"), escapeHtml(question.acceptedAnswer.text));
+  assert.deepEqual(faq.mainEntity.map(item => item["@id"]), listed.map(item => "https://hanjibung.kr/faq/#" + item.id));
+  const groups = body.split(/<details class="fq-g" id="faq-category-/).slice(1);
+  assert.deepEqual(groups.map(part => part.match(/^\w+/)[0]), ["service", "living", "contract", "tax"]);
+  for (const part of groups) {
+    const expected = listed.filter(item => item.category === part.match(/^\w+/)[0]);
+    assert.deepEqual([...part.matchAll(/<details class="fq-q" id="([^"]+)"/g)].map(match => match[1]), expected.map(item => item.id));
+    assert.ok(part.includes(`<small>${expected.length}개</small>`));
+  }
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const question of faq.mainEntity) {
+    const content = body.match(new RegExp(`id="${question["@id"].split("#")[1]}"><summary>([^<]+)</summary><div class="fq-a">([\\s\\S]*?)</div>`));
+    assert.equal(content[1], escapeHtml(question.name));
+    assert.equal([...content[2].matchAll(/<p[^>]*>([^<]+)<\/p>/g)].map(match => match[1]).join("\n\n"), escapeHtml(question.acceptedAnswer.text.replace(/\n+/g, "\n\n")));
   }
 });
 
@@ -214,9 +207,8 @@ test("the parent and room diagnostic share GA without exposing inquiry details",
     assert.doesNotMatch(content, /googleadservices\.com/);
     const scripts = [...content.matchAll(/<script[^>]+src="([^"]+)"/g)].map((match) => match[1]);
     const expected = ["/assets/site.js", "/assets/analytics.js"];
-    const search = ["rent-data.js", "ai-read.js", "answers.js", "search.js"], own = { "/": [...search, "home.js"], "/search/": search, "/rooms/register/": [...search, "apply.js"], "/consultation/": ["consult.js", "apply.js"] };
+    const search = ["rent-data.js", "ai-read.js", "answers.js", "search.js"], own = { "/": [...search, "home.js"], "/search/": search, "/faq/": [...search, "faq.js"], "/rooms/register/": [...search, "apply.js"], "/consultation/": ["consult.js", "apply.js"] };
     if (renewed.includes(page.route) || page.route === "/search/") expected.push(...["common.js", ...(own[page.route] || [])].map(name => "/assets/renewal/" + name));
-    if (page.route === "/faq/") expected.push("/assets/rent-faq-search.js");
     assert.deepEqual(scripts.map((src) => new URL(src, "https://hanjibung.kr").pathname), expected);
   }
 });
@@ -268,7 +260,7 @@ test("all public pages share the requested destinations in desktop and mobile me
 
 test("CSS and JavaScript versions match the built bytes", async () => {
   const { createHash } = await import("node:crypto");
-  for (const [route, names] of [["/faq/", ["site.css", "site.js", "room-check.css", "rent-faq-search.js"]], ["/how-it-works/", ["site.css", "site.js", "host-guide.css"]], ["/rooms/register/", ["site.js", "renewal/renewal.css", "renewal/common.js", "renewal/search.js", "renewal/apply.js"]]]) {
+  for (const [route, names] of [["/faq/", ["site.js", "renewal/renewal.css", "renewal/search.js", "renewal/faq.js"]], ["/how-it-works/", ["site.css", "site.js", "host-guide.css"]], ["/rooms/register/", ["site.js", "renewal/renewal.css", "renewal/common.js", "renewal/search.js", "renewal/apply.js"]]]) {
     const html = await readFile(routeFile(route), "utf8");
     for (const name of names) {
       const bytes = await readFile(path.join(root, "assets", name));

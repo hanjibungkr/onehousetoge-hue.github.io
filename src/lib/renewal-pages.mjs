@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { inquiries } from "../config/inquiries.mjs";
 import { site } from "../config/site.mjs";
 import { stories, pictures } from "../renewal/guide-data.mjs";
+import { faqView, rentFaqSchema } from "./rent-faq.mjs";
 import { absolute, escapeHtml, organizationSchema, pageHead } from "./template.mjs";
 import { applyScriptUrl, assetText, legacyEntryScript, renewalUrl, answersUrl } from "./static-assets.mjs";
 
@@ -91,6 +92,8 @@ export function renewalPages() {
       body: `<div id="view-consult" data-view="consult"><div id="talk">${firstDraw("consult", ["common.js", "consult.js"], "talk")}</div></div>`, scripts: ["consult.js", "apply.js"] }),
     page({ route: "/search/", view: "search", title: "검색 | 비영리단체 한지붕", description: "빈방 월세와 어르신 생활 정보를 찾아봅니다.", indexable: false,
       body: `<div id="view-search" data-view="search"><div id="find" class="hj">${draw("search", "find")}</div></div>`, scripts: search }),
+    page({ route: "/faq/", view: "faq", title: "집주인이 자주 묻는 질문 | 비영리단체 한지붕", description: "빈방에 대학생을 들일 때 집주인이 자주 묻는 준비, 공동생활, 계약과 정산, 월세 수입 세금 질문에 답합니다.",
+      body: `<div id="view-faq" data-view="faq">${faqView(draw("faq", "hero-search"))}</div>`, scripts: [...search, "faq.js"], jsonLd: [rentFaqSchema] }),
     page({ route: "/guide/", view: "guide", title: "어르신 생활 정보 | 한지붕", description: "노인 일자리 활동비, 노후 생활비, 우리 동네 월세, 대학생과 한집살이를 네 컷 그림과 쉬운 글로 정리했습니다.", body: guideHome() }),
     ...stories.map((s) => {
       const guide = guideOf(s.id), route = guide.path, description = plain(`${s.x[0]} ${s.x[1]}`).slice(0, 150);
