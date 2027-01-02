@@ -3,7 +3,7 @@ import vm from "node:vm";
 import { readFileSync } from "node:fs";
 import { inquiries } from "../config/inquiries.mjs";
 import { site } from "../config/site.mjs";
-import { stories, pictures } from "../renewal/guide-data.mjs";
+import { stories, pictures, questions } from "../renewal/guide-data.mjs";
 import { faqView, rentFaqSchema } from "./rent-faq.mjs";
 import { absolute, escapeHtml, organizationSchema, pageHead } from "./template.mjs";
 import { applyScriptUrl, assetText, legacyEntryScript, renewalUrl, answersUrl } from "./static-assets.mjs";
@@ -70,6 +70,12 @@ function guideHome() {
   const cuts = stories.slice(0, 4).map((s, n) => `<a class="ib-cut" href="${pathOf(s.id)}"><span class="ib-pan"><img src="${pictures[n]}" width="1400" height="1050" alt="${s.alt}"></span><span class="ib-t">${s.t}</span></a>`).join("");
   return `<div id="view-guide" data-view="guide"><div id="ilbo" data-d="1"><div class="ib-head"><h1 id="jobs-title" class="route-heading ib-title" tabindex="-1">어르신 <mark>생활 정보</mark></h1><p>궁금한 그림을 눌러 보세요.</p></div><div class="ib-cuts">${cuts}</div></div></div>`;
 }
+// 글을 읽는 동안 따라다니는 AI 검색 칸. 좁은 화면은 아래 한 줄, 넓은 화면은 글 오른쪽에 보인다
+function askBox(id) {
+  const helper = renewalUrl("guide-helper.webp");
+  return `<aside id="ask" aria-label="한지붕 AI 안내"><img class="ak-p" src="${helper}" width="300" height="320" alt=""><p class="ak-t"><small>한지붕 AI 안내</small>궁금한 것을<br>물어보세요</p><form data-s novalidate role="search"><span class="ak-f" style="background-image:url(${helper})" aria-hidden="true"></span><textarea rows="1" maxlength="200" enterkeyhint="search" autocomplete="off" aria-label="궁금한 것" placeholder="궁금한 것을 물어보세요"></textarea><button>AI 검색</button></form><div class="ak-e">${questions[id].map((q) => `<button type="button" data-q>${q}</button>`).join("")}</div></aside>`;
+}
+
 function guideStory(s) {
   const i = stories.indexOf(s), n = stories[(i + 1) % 4], guide = guideOf(s.id);
   return `<div id="view-guide" data-view="guide"><div id="ilbo" data-d="1"><article><div class="ib-band"><div class="ib-top"><a href="/guide/">← 네 컷으로</a><button type="button" data-big>글자 더 크게</button></div><div class="ib-mast"><span class="ib-name">한지붕일보</span><small>2026년 12월 30일 수요일 · 비영리단체 한지붕이 만드는 어르신 생활 소식지</small></div></div><div class="ib-pap"><h1 id="jobs-title" class="route-heading ib-h" tabindex="-1">${s.h}</h1><figure><img src="${pictures[s.pic ?? i]}" width="1400" height="1050" alt="${s.alt}"></figure><div class="ib-x">${s.x.map((p) => `<p>${p}</p>`).join("")}</div>${details(guide)}${s.also ? `<a class="ib-link" href="${pathOf(s.also)}">부모님 댁이라면, 자녀가 볼 글</a>` : ""}<a class="ib-next" href="${n && pathOf(n.id)}"><small>다음 기사</small><span class="ib-t">${n.t.replace("<br>", " ")}</span></a><div class="ib-ad"><span class="ib-t">빈방 있으십니까?</span><a href="/rooms/register/">방 등록하기</a></div></div></article></div></div>`;
@@ -97,7 +103,7 @@ export function renewalPages() {
     page({ route: "/guide/", view: "guide", title: "어르신 생활 정보 | 한지붕", description: "노인 일자리 활동비, 노후 생활비, 우리 동네 월세, 대학생과 한집살이를 네 컷 그림과 쉬운 글로 정리했습니다.", body: guideHome() }),
     ...stories.map((s) => {
       const guide = guideOf(s.id), route = guide.path, description = plain(`${s.x[0]} ${s.x[1]}`).slice(0, 150);
-      return page({ route, view: "guide", section: "/guide/", type: "article", title: guide.seo, description, body: guideStory(s), jsonLd: [
+      return page({ route, view: "guide", section: "/guide/", type: "article", title: guide.seo, description, body: guideStory(s) + (data.ask ? askBox(s.id) : ""), scripts: data.ask ? ["guide-ask.js"] : [], jsonLd: [
         { "@context": "https://schema.org", "@type": "Article", headline: s.h, description, image: absolute(pictures[s.pic ?? stories.indexOf(s)]), datePublished: "2026-12-31", dateModified: "2026-12-31", inLanguage: "ko", mainEntityOfPage: absolute(route), author: { "@type": "Organization", name: site.name, url: absolute("/") }, publisher: { "@type": "Organization", name: site.name } },
         crumbs(s.h, route)] });
     }),

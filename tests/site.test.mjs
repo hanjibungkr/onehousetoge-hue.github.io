@@ -208,6 +208,7 @@ test("the parent and room diagnostic share GA without exposing inquiry details",
     const scripts = [...content.matchAll(/<script[^>]+src="([^"]+)"/g)].map((match) => match[1]);
     const expected = ["/assets/site.js", "/assets/analytics.js"];
     const search = ["rent-data.js", "ai-read.js", "answers.js", "search.js"], own = { "/": [...search, "home.js"], "/search/": search, "/faq/": [...search, "faq.js"], "/rooms/register/": [...search, "apply.js"], "/consultation/": ["consult.js", "apply.js"] };
+    for (const route of guideRoutes.slice(1)) own[route] = ["guide-ask.js"];
     if (renewed.includes(page.route) || page.route === "/search/") expected.push(...["common.js", ...(own[page.route] || [])].map(name => "/assets/renewal/" + name));
     assert.deepEqual(scripts.map((src) => new URL(src, "https://hanjibung.kr").pathname), expected);
   }

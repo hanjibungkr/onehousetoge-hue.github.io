@@ -15,7 +15,7 @@ const files = [
   "src/content/privacy.mjs", "src/content/host/answers.json", "src/content/host/faq.mjs", "src/lib/template.mjs", "src/assets/site.js",
   "src/assets/analytics.js", "src/assets/callback.js", "src/lib/callback-form.mjs",
   "src/lib/renewal-pages.mjs", "src/renewal/guide-data.mjs", "src/renewal/home.html", "src/renewal/guides.js", "src/renewal/jobs-content.js",
-  ...["common", "apply", "consult", "search", "ai-read", "rent-data", "home", "faq"].map((name) => `src/assets/renewal/${name}.js`), "src/assets/renewal/renewal.css",
+  ...["common", "apply", "consult", "search", "ai-read", "rent-data", "home", "faq", "guide-ask"].map((name) => `src/assets/renewal/${name}.js`), "src/assets/renewal/renewal.css",
   "scripts/build.mjs", "scripts/publish.mjs", "scripts/check.mjs",
 ];
 
