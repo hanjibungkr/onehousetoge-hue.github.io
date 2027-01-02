@@ -317,3 +317,13 @@ test("answers are kept in one file and unsafe text is rejected before it is publ
   assert.ok(checkAnswers([base, base]).length);
   assert.deepEqual(checkAnswers([{ ...base, faq: false, question: "" }]), []);
 });
+
+test("a cry for help always shows the crisis line, and the daily AI limit stays in the browser", async () => {
+  const source = await readFile(path.join(root, "assets/renewal/search.js"), "utf8");
+  const crisis = new RegExp(source.match(/const sos=\/(.+?)\/\.test/)[1]);
+  for (const text of ["외롭고 죽고 싶어", "죽고싶다", "살기 싫어요"]) assert.match(text, crisis);
+  for (const text of ["살기 좋은 동네", "죽집 근처 월세", "학생과 살고 싶어요"]) assert.doesNotMatch(text, crisis);
+  assert.match(source, /want=HJ_ASK&&!sos&&/);
+  assert.match(source, /상담전화 109/);
+  assert.match(source, /HELP=5,MAX=10/);
+});
