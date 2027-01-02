@@ -183,7 +183,10 @@ test('the two intake forms have distinct fields and old quick-callback links sti
   // 전화번호 칸에 이름이 없어, 스크립트가 늦어도 주소에 번호가 남지 않는다
   assert.match(consultation,/<input type="tel" id="t-tel"/);
   assert.doesNotMatch(consultation,/id="t-tel"[^>]*\bname=/);
-  assert.match(consultation,/상담 종료일로부터 최대 1년간/);
+  assert.match(consultation,/상담이 끝난 날부터 최대 1년/);
+  assert.match(consultation,/\[필수\] 개인정보 수집·이용/);
+  assert.match(consultation,/\[필수\] 주식회사 핀타에 제공/);
+  assert.doesNotMatch(consultation,/<input[^>]*t-(?:ok|pinta)"[^>]* checked/);
   assert.ok(registration.includes('name="g-area"'));
   assert.doesNotMatch(diagnosis,/data-callback-form|data-open-callback|consultation-trigger/);
   const redirect=diagnosis.match(/<script data-legacy-entry>([\s\S]*?)<\/script>/)[1];
@@ -202,6 +205,11 @@ test('the renewed forms send payloads that the deployed sheet contract accepts',
   const full={area:'공릉동',home:'단독주택',with:'가족과 살아요',bath:'2개 이상',desk:'살 예정',air:'살 예정',bed:'살 예정',room:'현관 옆 방',count:3,want:50,tel:'010-1234-5678'};
   const saved=check('방 등록',full);
   for(const text of ['동네: 공릉동','현관 옆 방 / 책상 살 예정, 에어컨 살 예정, 침대 살 예정 / 화장실 2개 이상 / 가족과 살아요','남는 방: 3','희망 월세: 50만 원','주택 유형: 단독주택']) assert.ok(saved.message.includes(text),text);
+  // 핀타 제공 동의는 접수 기록에 남고, 동의하지 않은 접수에는 남지 않는다
+  assert.doesNotMatch(saved.message,/핀타/);
+  assert.match(check('방 등록',{...full,pinta:true}).message,/가족과 살아요 \/ 핀타 제공 동의/);
+  assert.match(check('방 등록',{...full,room:'가'.repeat(80),pinta:true}).message,/가족과 살아요 \/ 핀타 제공 동의/);
+  assert.equal(check('전화 상담',{name:'김',tel:'02-123-4567',when:'오전',pinta:true}).message,'전화받으실 시간: 오전\n핀타 제공 동의');
   for(const area of ['공릉1동','상계6·7동','중구','노원역']) assert.ok(check('방 등록',{...full,area}));
   assert.throws(()=>check('방 등록',{...full,area:'공릉로 123'}),/SENSITIVE/);
   for(const when of ['아무 때나','오전','오후']) assert.equal(check('전화 상담',{name:'김',tel:'02-123-4567',when}).message,'전화받으실 시간: '+when);

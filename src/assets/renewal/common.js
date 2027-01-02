@@ -1,7 +1,15 @@
 // 새 홈페이지의 모든 화면이 함께 쓰는 것: 메뉴, 방문 기록, 전화 약속 시각
 (()=>{
 const d=document.body.dataset;
-window.HJ={KAKAO:d.kakao,PHONE:d.phone,PRIVACY:(why,what)=>`<details class="pv"><summary>개인정보 수집·이용 안내</summary><p>한지붕은 ${why}를 위해 ${what}와 접수·동의 기록을 받습니다. 상담 종료일로부터 최대 1년간 보관한 뒤 삭제합니다. 동의하지 않으셔도 되지만, 그러면 온라인으로 신청하기 어렵습니다. <a href="/reservation/privacy/">개인정보 처리방침</a></p></details>`};
+window.HJ={KAKAO:d.kakao,PHONE:d.phone};
+// 개인정보 동의: 한지붕이 받아 쓰는 것과 주식회사 핀타에 주는 것을 따로 받는다. 문구를 바꾸면 src/content/privacy.mjs 도 함께 바꾼다
+const KEEP='상담이 끝난 날부터 최대 1년. 계약하시면 그 뒤의 보관 기간은 계약할 때 따로 안내해 드립니다.';
+const INFO={room:{short:'전화번호와 집·빈방 이야기를',all:'전화번호, 동네, 건물 종류, 함께 사는 사람, 화장실 개수, 책상·에어컨·침대가 있는지. 검색 칸에 적으신 방 이름과 개수, 희망 월세',why:'방 등록 확인, 월세 안내, 무료 상담, 홈투게더 서비스 안내'},call:{short:'성함과 전화번호, 전화받으실 시간을',all:'성함, 전화번호, 전화받으실 시간',why:'문의 확인, 상담 전화, 무료 상담, 홈투게더 서비스 안내'}};
+const list=a=>`<dl>${a.map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>`;
+window.HJ.CONSENT=(kind,own,pinta,error)=>{const o=INFO[kind],item=(attr,title,text,rows,key)=>`<div class="ci"><label><input type="checkbox" ${attr}><span><b>[필수] ${title}</b><small>${text}</small></span></label><details><summary aria-label="${title} 자세히">자세히</summary>${list(rows)}</details></div>${error(key)}`;
+return `<div class="cs"><label class="all"><input type="checkbox" data-all${/ checked/.test(own)&&/ checked/.test(pinta)?' checked':''}><span>필수 두 가지에 모두 동의합니다</span></label>${item(own,'개인정보 수집·이용',`한지붕이 ${o.short} 받아 상담에 씁니다.`,[['받는 곳','비영리단체 한지붕'],['받는 정보',o.all+'. 접수와 동의 기록'],['쓰는 곳',o.why],['보관',KEEP],['거부하면','동의하지 않으셔도 됩니다. 다만 온라인으로 신청하기 어렵습니다.'],['더 보기','<a href="/reservation/privacy/">개인정보 처리방침</a>']],'ok')}${item(pinta,'주식회사 핀타에 제공','홈투게더를 운영하는 핀타가 상담 전화를 드리고, 이용 방법과 비용을 알려 드립니다.',[['주는 곳','비영리단체 한지붕'],['받는 곳','<b>주식회사 핀타</b> (홈투게더 운영 회사)'],['주는 정보',o.all],['쓰는 곳','무료 상담, 방 진단과 방 등록, 이용 방법과 비용 안내, 이용 신청'],['보관',KEEP],['거부하면','동의하지 않으셔도 됩니다. 다만 핀타가 맡는 상담과 방 등록이 어려울 수 있습니다.']],'pinta')}</div>`};
+// '모두 동의'와 두 칸을 맞춘다
+document.addEventListener('change',e=>{const c=e.target.closest?.('.cs');if(!c)return;const a=c.querySelector('[data-all]'),each=[...c.querySelectorAll('.ci input')];if(e.target===a)each.forEach(x=>{x.checked=a.checked;x.dispatchEvent(new Event('input',{bubbles:true}))});else a.checked=each.every(x=>x.checked)});
 // AI 검색 서버 주소. src/config/inquiries.mjs의 aiSearch가 비어 있으면 정해 둔 답만 쓴다.
 window.HJ_ASK=d.ask||'';
 window.HJ_POST=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b),credentials:'omit',referrerPolicy:'origin',signal:AbortSignal.timeout(50000)});if(!r.ok)throw Error(r.status);return r.json()};

@@ -174,7 +174,9 @@ test("public pages use the requested Hanjibung copyright credit", async () => {
     if (page.moved) continue;
     const file = page.route === "/404.html" ? path.join(root, "404.html") : routeFile(page.route);
     const html = await readFile(file, "utf8");
-    assert.doesNotMatch(page.route === "/admin/" ? html.replace(/href="[^"]*"/g, "") : html, removedBrand, page.route);
+    // 개인정보 동의 칸과 처리방침의 제3자 제공 절에서는 받는 회사를 알리려고 서비스 이름을 쓴다. 그 밖의 곳에는 쓰지 않는다
+    const shown = html.replace(/<div class="cs">[\s\S]*?<\/form>/g, "").replace(/<h2 id="pinta">[\s\S]*?<h2>/g, "<h2>");
+    assert.doesNotMatch(page.route === "/admin/" ? shown.replace(/href="[^"]*"/g, "") : shown, removedBrand, page.route);
     assert.match(html, /© 2026 hanjibung\. All rights reserved\./, page.route);
   }
 });
