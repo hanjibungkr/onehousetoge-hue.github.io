@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile, stat } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -90,9 +90,11 @@ test("the build and sitemap expose only the active pages and the error document"
   assert.deepEqual(manifest.pages.map(page => page.route).sort(), [...routes, ...Object.keys(movedPages), "/search/", "/admin/", "/404/", "/404.html"].sort());
   const sitemap = await readFile(path.join(root, "sitemap.xml"), "utf8");
   assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => new URL(m[1]).pathname).sort(), [...routes].sort());
-  for (const section of ["contact", "overview", "participate", "research", "stories", "terms"]) {
+  for (const section of ["contact", "overview", "participate", "stories", "terms"]) {
     await assert.rejects(stat(path.join(root, section)), { code: "ENOENT" });
   }
+  // Only the forwarding page of a retired article may remain under /research/.
+  assert.deepEqual(await readdir(path.join(root, "research")), ["housing-coexistence"]);
   for (const route of [...routes, "/404/"]) {
     assert.doesNotMatch(await readFile(routeFile(route), "utf8"), /한지붕 알아보기|data-menu-button|class="nav-toggle"/);
   }
