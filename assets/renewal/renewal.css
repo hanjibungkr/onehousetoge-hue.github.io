@@ -303,3 +303,31 @@ body.wd[data-r][data-r][data-r] #ilbo .ib-cut .ib-t{font-size:clamp(17px,2.5svh,
 body.wd .hj .an .lk{margin-top:44px}body.wd .hj .an .ft{margin-top:36px}.hj .an .lk:empty{display:none}.hj .an .tryq{margin-top:36px}.hj .an .tryq p{margin:0;font-weight:700}.hj .an .over{margin:0 0 14px;color:#566374}
 .hj .an .hp{margin-top:48px;padding-top:28px;border-top:2px solid #17202b}.hj .an .hp p{margin:0 0 16px;font-size:23px;font-weight:800;line-height:1.4}.hj .an .hp small{display:block;font-size:17px;font-weight:500;color:#566374}.hj .an .hp div{display:flex;flex-wrap:wrap;gap:10px}.hj .an .hp a{flex:1;min-width:150px;min-height:60px;display:flex;align-items:center;justify-content:center;border:2px solid #1f6be5;border-radius:12px;background:#fff;color:#1454bd;font-size:19px;font-weight:800;text-decoration:none}.hj .an .hp a.k{background:#fee500;border-color:#fee500;color:#17202b}
 @media(max-width:800px){.hj .an .hp a{flex:1 1 40%}.hj .an .hp a.k{flex-basis:100%}}
+
+/* 글 페이지를 따라다니는 AI 검색 칸: 좁은 화면은 아래 한 줄, 넓은 화면은 글 오른쪽 */
+#ask{position:fixed;z-index:15;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--kb,0px));max-width:640px;margin:0 auto}
+#ask :is(.ak-p,.ak-t,.ak-e){display:none}
+#ask form{display:flex;align-items:flex-end;gap:6px;margin:0;min-height:62px;padding:5px 5px 5px 8px;background:#fff;border:2.5px solid #1f6be5;border-radius:31px;box-shadow:0 8px 26px #0b2a5a40;box-sizing:border-box}
+#ask form:focus-within{outline:3px solid #ffb000;outline-offset:2px}
+#ask .ak-f{flex:none;width:46px;height:46px;margin:0 4px 1px 0;border-radius:50%;background-color:#e1ebfd;background-repeat:no-repeat;background-size:178% auto;background-position:57% 0}
+#ask textarea{flex:1;display:block;box-sizing:border-box;width:100%;min-width:0;min-height:0;height:48px;margin:0;padding:11px 0;border:0;outline:0;border-radius:0;background:none;box-shadow:none;resize:none;overflow:hidden;color:#14181f;font-family:inherit;font-size:18px;font-weight:400;line-height:26px;overflow-wrap:anywhere;scrollbar-width:thin}
+#ask textarea::placeholder{color:#5b6473;opacity:1;white-space:nowrap}
+#ask form button{flex:none;height:48px;min-height:0;margin:0;padding:0 20px;border:0;border-radius:24px;background:#1f6be5;color:#fff;font:700 18px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}
+@media(max-width:1279.98px){#ask.tall form{flex-wrap:wrap;justify-content:space-between;padding:6px 6px 6px 10px;border-radius:24px}#ask.tall textarea{order:-1;flex:0 0 100%;padding:10px 8px}body:has(#ask) .site-footer{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
+@media(min-width:1280px){
+#ask{left:calc(50% + 386px);right:auto;bottom:auto;top:max(206px,calc(50% - 150px));width:238px;margin:0;padding:20px 16px 12px;box-sizing:border-box;background:#fff;border-radius:20px;box-shadow:0 12px 40px #0b2a5a2e;transition:opacity .2s,visibility .2s}
+#ask .ak-p{display:block;position:absolute;right:10px;bottom:calc(100% - 2px);height:116px;width:auto;pointer-events:none}
+#ask .ak-t{display:block;margin:0 0 12px;font-size:21px;font-weight:800;line-height:1.35;letter-spacing:-.03em;color:#14181f}
+#ask .ak-t small{display:block;margin-bottom:2px;font-size:15px;font-weight:700;letter-spacing:0;color:#1f6be5}
+#ask form,#ask form:focus-within{display:block;min-height:0;padding:0;border:0;border-radius:0;box-shadow:none;outline:0}
+#ask .ak-f{display:none}
+#ask textarea{height:54px;padding:12px 14px;border:2.5px solid #1f6be5;border-radius:14px}
+#ask textarea:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+#ask form button{width:100%;height:52px;margin:8px 0 10px;border-radius:14px}
+#ask .ak-e{display:block}
+#ask .ak-e button{display:block;width:100%;margin:0;padding:7px 0;border:0;background:none;color:#1454bd;font:500 16px/1.5 inherit;font-family:inherit;text-align:left;text-decoration:underline;text-decoration-color:#a9c4ef;text-underline-offset:4px;word-break:keep-all;cursor:pointer}
+#ask.has .ak-e{display:none}
+#ask.end:not(:focus-within){opacity:0;visibility:hidden}
+}
+@media(min-width:1400px){#ask{width:276px;padding:22px 20px 14px}}
+@media(min-width:1280px) and (max-height:699.98px){#ask{top:96px}#ask :is(.ak-p,.ak-e){display:none}}
