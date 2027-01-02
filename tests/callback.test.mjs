@@ -172,7 +172,7 @@ test('callback tracks only after a matching saved receipt, and retry preserves i
   assert.equal(fetchStub.mock.callCount(),calls);
 });
 
-test('the two intake forms have distinct fields and the existing diagnosis keeps its inputs',async()=>{
+test('the two intake forms have distinct fields and old quick-callback links still open the callback form',async()=>{
   const page = async path => readFile(new URL('../dist/' + path + '/index.html',import.meta.url),'utf8');
   const consultation=await page('consultation'), registration=await page('rooms/register'), diagnosis=await page('reservation');
   for(const [html,kind] of [[consultation,'consultation'],[registration,'registration']]){
@@ -186,9 +186,6 @@ test('the two intake forms have distinct fields and the existing diagnosis keeps
   assert.match(consultation,/상담 종료일로부터 최대 1년간/);
   assert.ok(registration.includes('name="g-area"'));
   assert.doesNotMatch(diagnosis,/data-callback-form|data-open-callback|consultation-trigger/);
-  assert.match(diagnosis,/class="inquiry-form"/);
-  assert.match(diagnosis,/href="\/consultation\/"/);
-  assert.match(diagnosis,/상담 완료 후 90일 이내/);
   const redirect=diagnosis.match(/<script data-legacy-entry>([\s\S]*?)<\/script>/)[1];
   let destination;
   vm.runInNewContext(redirect,{URL,window:{location:{href:'https://hanjibung.kr/reservation/?consultation=quick&utm_source=naver#quick-consultation',replace:url=>{destination=url;}}}});

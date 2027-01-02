@@ -58,7 +58,7 @@ export function hostGuidePage() {
         <h2 id="guide-start-title">학생을 소개받고 싶다면,<br>우리 집 빈방부터 등록해 보세요.</h2>
         <div class="guide-actions">
           <a class="guide-primary" href="/rooms/register/">방 등록하기 ${icon("arrow")}</a>
-          <a class="guide-link" href="/reservation/">우리 집 예상 월세 알아보기 ${icon("arrow")}</a>
+          <a class="guide-link" href="/rooms/register/">우리 집 예상 월세 알아보기 ${icon("arrow")}</a>
         </div>
       </div>
     </section>

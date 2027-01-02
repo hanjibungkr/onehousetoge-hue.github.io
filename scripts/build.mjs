@@ -5,15 +5,14 @@ import { pageDates } from "../src/config/page-dates.mjs";
 import { site } from "../src/config/site.mjs";
 import { privacyBody } from "../src/content/privacy.mjs";
 import { adminEntry } from "../src/lib/admin-entry.mjs";
-import { reservationPage } from "../src/lib/reservation-page.mjs";
 import { aboutPage } from "../src/lib/about-page.mjs";
 import { hostGuidePage } from "../src/lib/host-guide-page.mjs";
 import { renewalPages } from "../src/lib/renewal-pages.mjs";
 import { rentFaqSchema, rentFaqSection } from "../src/lib/rent-faq.mjs";
 import { absolute, layout, organizationSchema } from "../src/lib/template.mjs";
 import {
-  assetText, callbackSource, roomCheckStylesheetUrl, rentFaqSearchUrl, legacyEntryScript, incomeCalculatorStylesheetUrl, incomeCalculatorScriptUrl,
-  diagnosisPrefillScriptUrl, reservationStylesheetUrl, reservationScriptUrl, aboutStylesheetUrl, hostGuideStylesheetUrl, serviceStylesheetUrl, registrationStylesheetUrl, registrationToolsStylesheetUrl, registrationSource, registrationToolsSource, headlineExperiment, applySource, answersSource, publicAnswers,
+  assetText, callbackSource, roomCheckStylesheetUrl, rentFaqSearchUrl, legacyEntryScript, movedPages, incomeCalculatorStylesheetUrl, incomeCalculatorScriptUrl,
+  aboutStylesheetUrl, hostGuideStylesheetUrl, serviceStylesheetUrl, registrationStylesheetUrl, registrationToolsStylesheetUrl, registrationSource, registrationToolsSource, headlineExperiment, applySource, answersSource, publicAnswers,
 } from "../src/lib/static-assets.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -29,13 +28,13 @@ function routeToFile(route) {
   return path.join(out, route.replace(/^\//, ""), "index.html");
 }
 
-async function emit(route, html, { indexable = true, updatedAt = pageDates[route] } = {}) {
+async function emit(route, html, { indexable = true, moved, updatedAt = pageDates[route] } = {}) {
   if (indexable && !updatedAt) throw new Error(`Missing editorial lastmod: ${route}`);
   const file = routeToFile(route);
   await mkdir(path.dirname(file), { recursive: true });
   const normalized = `${html.replace(/[ \t]+$/gm, "").trimEnd()}\n`;
   await writeFile(file, normalized, "utf8");
-  generated.push({ route, file, indexable, updatedAt });
+  generated.push({ route, file, indexable, moved, updatedAt });
 }
 
 for (const { route, html, indexable } of renewalPages()) await emit(route, html, { indexable });
@@ -44,7 +43,9 @@ await emit("/faq/", layout({
   description: "빈방에 대학생을 들일 때 집주인이 자주 묻는 준비, 공동생활, 계약과 정산, 월세 수입 세금 질문에 답합니다.",
   path: "/faq/", body: rentFaqSection(), bodyClass: "room-check-page", showDiagnosisDock: false, jsonLd: [organizationSchema, rentFaqSchema],
 }).replace("</head>", `<link rel="stylesheet" href="${roomCheckStylesheetUrl}"><script src="${rentFaqSearchUrl}" defer></script></head>`));
-await emit("/reservation/", layout({ title: "예상 월세 무료 진단 신청", description: "우리 집 남는 방의 예상 월세와 준비사항을 무료로 안내받으세요. 집 위치와 방 정보를 남기면 한지붕 매니저가 확인 후 연락드립니다.", path: "/reservation/", body: reservationPage(), bodyClass: "reservation-page", showDiagnosisDock: false, showFooter: false, jsonLd: organizationSchema }).replace("</head>", `${legacyEntryScript}<link rel="stylesheet" href="${reservationStylesheetUrl}"><script src="${diagnosisPrefillScriptUrl}" defer></script><script src="${reservationScriptUrl}" defer></script></head>`));
+for (const [route, target] of Object.entries(movedPages)) await emit(route, `<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>옮긴 페이지 | 한지붕</title><link rel="canonical" href="${absolute(target)}">${legacyEntryScript}<noscript><meta http-equiv="refresh" content="0;url=${target}"></noscript></head>
+<body><p>페이지를 옮겼습니다. <a href="${target}">새 페이지 열기</a></p></body></html>`, { indexable: false, moved: target });
 for (const [route, title, description, body, styles] of [
   ["/about/", "한지붕 소개", "MBC 뉴스데스크가 만난 어르신과 대학생의 한집살이, 김현수 대표의 인터뷰를 영상으로 보세요. 서울 노원구 공릉동에서 시작한 비영리단체 한지붕이 빈방 준비부터 입주 후 생활까지 어떻게 돕는지 소개합니다.", headlineExperiment + aboutPage(), [aboutStylesheetUrl]],
   ["/how-it-works/", "한지붕 활용 방법", "우리 집에 함께 살 학생은 집주인이 직접 결정해요. 먼저 학생 소개서를 읽고, 만나 보고 싶은 학생과 이야기를 나눠 보세요. 생활 방식이 맞지 않으면 다른 학생을 소개받을 수 있어요.", headlineExperiment + hostGuidePage(), [hostGuideStylesheetUrl]],
@@ -102,5 +103,5 @@ await writeFile(path.join(out, "assets", "renewal", "apply.js"), applySource, "u
 await writeFile(path.join(out, "assets", "renewal", "answers.js"), answersSource, "utf8");
 await writeFile(path.join(out, "assets", "renewal", "answers.json"), JSON.stringify(publicAnswers), "utf8");
 
-await writeFile(path.join(out, "build-manifest.json"), JSON.stringify({ generatedAt: new Date().toISOString(), pages: generated.map(({ route, indexable, updatedAt }) => ({ route, indexable, updatedAt })) }, null, 2), "utf8");
+await writeFile(path.join(out, "build-manifest.json"), JSON.stringify({ generatedAt: new Date().toISOString(), pages: generated.map(({ route, indexable, moved, updatedAt }) => ({ route, indexable, moved, updatedAt })) }, null, 2), "utf8");
 console.log(`Built ${generated.length} HTML files and ${sitemapEntries.length} indexable routes.`);

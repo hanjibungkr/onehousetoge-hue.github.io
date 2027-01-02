@@ -78,7 +78,7 @@ test("social UTM values and encoded Korean text survive, including ampersands", 
 });
 
 test("legacy links count only the final form as a page view", () => {
-  for (const [alias, destination] of [["/?diagnosis=1", "/reservation/"], ["/reservation/?consultation=quick", "/consultation/"]]) {
+  for (const [alias, destination] of [["/?diagnosis=1", "/rooms/register/"], ["/reservation/?consultation=quick", "/consultation/"]]) {
     const origin = "https://hanjibung.kr";
     const intermediate = visit(origin + alias);
     assert.equal(intermediate.scripts.length, 0);

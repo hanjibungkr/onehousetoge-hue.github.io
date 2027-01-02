@@ -1,5 +1,15 @@
 (() => {
   "use strict";
+  // Retired address -> current page. The build reads this list and writes one page per address.
+  const moved = {
+    "/reservation/": "/rooms/register/",
+    "/activities/": "/about/",
+    "/transparency/": "/about/",
+    "/partnership/": "/consultation/",
+    "/programs/": "/homeshare/",
+    "/resources/": "/guide/",
+    "/privacy/": "/reservation/privacy/"
+  };
   const target = new URL(window.location.href);
   const originalPath = target.pathname;
   if (target.pathname === "/" && target.searchParams.get("diagnosis") === "1") {
@@ -10,6 +20,8 @@
     target.searchParams.delete("consultation");
     target.pathname = "/consultation/";
   }
+  const oldPath = target.pathname.replace(/index\.html$/, "");
+  if (moved[oldPath]) target.pathname = moved[oldPath];
   if (target.pathname === originalPath) return;
   window.hanjibungRedirecting = true;
   // A browser redirect may replace the external referrer with our own address.

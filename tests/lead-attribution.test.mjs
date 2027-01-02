@@ -104,7 +104,7 @@ test("campaign formulae and contact strings stay out of saved attribution",()=>{
 test("a bookmarked form records its real landing and external source through the redirect",()=>{
   const redirect = source("../src/assets/room-check.js");
   const origin = "https://hanjibung.kr";
-  for (const [alias, path] of [["/?diagnosis=1", "/reservation/"], ["/reservation/?consultation=quick", "/consultation/"], ["/?diagnosis=1&consultation=quick", "/consultation/"]]) {
+  for (const [alias, path] of [["/?diagnosis=1", "/rooms/register/"], ["/reservation/", "/rooms/register/"], ["/reservation/?consultation=quick", "/consultation/"], ["/?diagnosis=1&consultation=quick", "/consultation/"]]) {
     const store = new Map();
     const referrer = "https://search.naver.com/search?query=private";
     let target;

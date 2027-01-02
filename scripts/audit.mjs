@@ -37,6 +37,12 @@ function resolveInternal(href) {
 for (const file of htmlFiles) {
   const html = await readFile(file, "utf8");
   const relative = path.relative(target, file);
+  const movedTo = manifest.pages.find((page) => page.moved && relative === path.join(page.route, "index.html").slice(1))?.moved;
+  if (movedTo) {
+    if (!html.includes(`rel="canonical" href="https://hanjibung.kr${movedTo}"`) || !html.includes(`content="0;url=${movedTo}"`) || !html.includes("data-legacy-entry")) failures.push(`${relative}: 이동할 주소가 빠졌습니다.`);
+    try { await stat(resolveInternal(movedTo)); } catch { failures.push(`${relative}: 이동할 페이지 ${movedTo}가 없습니다.`); }
+    continue;
+  }
   const searchFrame = relative === path.join("assets", "room-location-search.html");
   if (searchFrame && !html.includes('<meta name="robots" content="noindex">')) failures.push(`${relative}: 주소 검색 프레임에 noindex가 없습니다.`);
   const h1Count = (html.match(/<h1(?:\s|>)/g) || []).length;

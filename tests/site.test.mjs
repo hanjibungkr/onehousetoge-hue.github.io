@@ -4,11 +4,12 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { escapeHtml } from "../src/lib/template.mjs";
+import { movedPages } from "../src/lib/static-assets.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist");
 const guideRoutes = ["/guide/", "/guide/senior-jobs/", "/guide/retirement-living-cost/", "/guide/for-family/", "/area/gongneung/", "/homeshare/"];
 const renewed = ["/", "/consultation/", "/rooms/register/", ...guideRoutes];
-const routes = [...renewed, "/faq/", "/about/", "/how-it-works/", "/reservation/", "/reservation/privacy/"];
+const routes = [...renewed, "/faq/", "/about/", "/how-it-works/", "/reservation/privacy/"];
 const routeFile = (route) => route === "/" ? path.join(root, "index.html") : path.join(root, route.replace(/^\//, ""), "index.html");
 
 test("the FAQ page shows the reference categories and the same answers in structured data", async () => {
@@ -70,39 +71,33 @@ test("the about page opens with the MBC broadcast and credits the reporting in c
   }
 });
 
-test("dedicated diagnosis page preserves the existing required information and explicit consent", async () => {
-  const html = await readFile(routeFile("/reservation/"), "utf8");
-  assert.match(html, /class="reservation-app"/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/hanjibung\.kr\/reservation\/">/);
-  assert.equal((html.match(/<h1\b/g) || []).length, 1);
-  assert.equal((html.match(/<form\b/g) || []).length, 1);
-  assert.doesNotMatch(html, /<iframe|data-open-inquiry/);
-  const diagnosisForm = html.match(/<form class="inquiry-form"[\s\S]*?<\/form>/)[0];
-  assert.doesNotMatch(diagnosisForm, /data-prefill-notice|미리 채웠어요/);
-  const inputs = [...diagnosisForm.matchAll(/<input\b[^>]*>/g)].map((match) => match[0]);
-  const fields = inputs.filter((input) => /\bname="/.test(input));
-  assert.deepEqual([...new Set(fields.map((input) => input.match(/\bname="([^"]+)"/)[1]))].sort(), ["aircon", "area", "areaType", "consent", "homeType", "location", "phone", "rooms", "tenure"]);
-  for (const field of fields) {
-    if (/name="homeType"/.test(field)) assert.doesNotMatch(field, /\brequired(?:\s|>)/);
-    else assert.match(field, /\brequired(?:\s|>)/);
+test("every retired address forwards to a live page and keeps the ad click and fragment", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const manifest = JSON.parse(await readFile(path.join(root, "build-manifest.json"), "utf8"));
+  const moved = manifest.pages.filter(page => page.moved);
+  assert.deepEqual(Object.fromEntries(moved.map(page => [page.route, page.moved])), movedPages);
+  for (const { route, moved: target } of moved) {
+    assert.ok(routes.includes(target), target);
+    const html = await readFile(routeFile(route), "utf8");
+    assert.ok(html.includes(`<link rel="canonical" href="https://hanjibung.kr${target}">`), route);
+    assert.doesNotMatch(html, /noindex|data-analytics-id/);
+    const script = html.match(/<script data-legacy-entry>([\s\S]*?)<\/script>/)[1];
+    for (const file of ["", "index.html"]) {
+      let destination;
+      const window = { location: { href: `https://hanjibung.kr${route}${file}?gclid=x1&utm_source=google#a`, replace: (url) => { destination = url; } } };
+      runInNewContext(script, { URL, window });
+      assert.equal(destination, `https://hanjibung.kr${target}?gclid=x1&utm_source=google#a`);
+    }
   }
-  const consent = fields.find((input) => /name="consent"/.test(input));
-  assert.match(consent, /type="checkbox"/);
-  assert.doesNotMatch(consent, /\bchecked(?:\s|>)/);
-  assert.doesNotMatch(diagnosisForm, /type="file"|id="photos"|room-photos-title|사진 첨부/);
-  assert.match(diagnosisForm, /<span aria-hidden="true">02<\/span><h3 id="room-contact-title">월세 진단 결과 받을 연락처<\/h3>/);
-  for (const text of ["집 위치와 방 정보를 남겨주세요.", "90일", 'href="/reservation/privacy/"']) assert.ok(html.includes(text), text);
-  const submit = diagnosisForm.match(/<button\b[^>]*type="submit"[^>]*>/)?.[0];
-  assert.match(submit, /\bdisabled(?:\s|>)/);
-  assert.doesNotMatch(html, /class="rent-diagnosis-dock"/);
+  for (const route of routes) assert.doesNotMatch(await readFile(routeFile(route), "utf8"), /href="\/reservation\/["?#]/, route);
 });
 
 test("the build and sitemap expose only the active pages and the error document", async () => {
   const manifest = JSON.parse(await readFile(path.join(root, "build-manifest.json"), "utf8"));
-  assert.deepEqual(manifest.pages.map(page => page.route).sort(), [...routes, "/search/", "/admin/", "/404/", "/404.html"].sort());
+  assert.deepEqual(manifest.pages.map(page => page.route).sort(), [...routes, ...Object.keys(movedPages), "/search/", "/admin/", "/404/", "/404.html"].sort());
   const sitemap = await readFile(path.join(root, "sitemap.xml"), "utf8");
   assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => new URL(m[1]).pathname).sort(), [...routes].sort());
-  for (const section of ["activities", "contact", "overview", "participate", "partnership", "privacy", "programs", "research", "resources", "stories", "terms", "transparency"]) {
+  for (const section of ["contact", "overview", "participate", "research", "stories", "terms"]) {
     await assert.rejects(stat(path.join(root, section)), { code: "ENOENT" });
   }
   for (const route of [...routes, "/404/"]) {
@@ -142,7 +137,7 @@ test("existing diagnosis bookmarks redirect to the new form without losing other
     document: { querySelector: () => ({}) }, URL,
     window: { location: { href: "https://hanjibung.kr/?diagnosis=1&utm_source=bookmark#goals", replace: (url) => { destination = url; } } },
   });
-  assert.equal(destination, "https://hanjibung.kr/reservation/?utm_source=bookmark#goals");
+  assert.equal(destination, "https://hanjibung.kr/rooms/register/?utm_source=bookmark#goals");
 });
 
 test("privacy distinguishes room diagnosis from quick callbacks and past inquiries", async () => {
@@ -183,6 +178,7 @@ test("public pages use the requested Hanjibung copyright credit", async () => {
   const manifest = JSON.parse(await readFile(path.join(root, "build-manifest.json"), "utf8"));
   const removedBrand = /\uD648\uD22C\uAC8C\uB354|home\s*together/i;
   for (const page of manifest.pages) {
+    if (page.moved) continue;
     const file = page.route === "/404.html" ? path.join(root, "404.html") : routeFile(page.route);
     const html = await readFile(file, "utf8");
     assert.doesNotMatch(page.route === "/admin/" ? html.replace(/href="[^"]*"/g, "") : html, removedBrand, page.route);
@@ -205,6 +201,7 @@ test("the parent and room diagnostic share GA without exposing inquiry details",
   assert.match(html, /버튼 클릭만으로 실제 통화나 문의 수신 여부를 확인하지 않습니다/);
   const manifest = JSON.parse(await readFile(path.join(root, "build-manifest.json"), "utf8"));
   for (const page of manifest.pages) {
+    if (page.moved) continue;
     const file = page.route === "/404.html" ? path.join(root, "404.html") : routeFile(page.route);
     const content = await readFile(file, "utf8");
     if (page.route === "/admin/") {
@@ -220,7 +217,6 @@ test("the parent and room diagnostic share GA without exposing inquiry details",
     const search = ["rent-data.js", "ai-read.js", "answers.js", "search.js"], own = { "/": [...search, "home.js"], "/search/": search, "/rooms/register/": [...search, "apply.js"], "/consultation/": ["consult.js", "apply.js"] };
     if (renewed.includes(page.route) || page.route === "/search/") expected.push(...["common.js", ...(own[page.route] || [])].map(name => "/assets/renewal/" + name));
     if (page.route === "/faq/") expected.push("/assets/rent-faq-search.js");
-    if (page.route === "/reservation/") expected.push("/assets/diagnosis-prefill.js", "/assets/reservation.js");
     assert.deepEqual(scripts.map((src) => new URL(src, "https://hanjibung.kr").pathname), expected);
   }
 });
@@ -240,7 +236,6 @@ test("hosts can preview a student introduction and understand their options befo
   assert.match(body, /함께 살고 싶어요/);
   assert.match(body, /다른 학생을 만나볼래요/);
   assert.match(body, /<a\b[^>]*\bhref="\/rooms\/register\/"/);
-  assert.match(body, /<a\b[^>]*\bhref="\/reservation\/"/);
   assert.match(guide, /rel="canonical" href="https:\/\/hanjibung\.kr\/how-it-works\/"/);
 });
 
@@ -273,7 +268,7 @@ test("all public pages share the requested destinations in desktop and mobile me
 
 test("CSS and JavaScript versions match the built bytes", async () => {
   const { createHash } = await import("node:crypto");
-  for (const [route, names] of [["/faq/", ["site.css", "site.js", "room-check.css", "rent-faq-search.js"]], ["/how-it-works/", ["site.css", "site.js", "host-guide.css"]], ["/reservation/", ["site.css", "site.js", "reservation.css", "reservation.js"]], ["/rooms/register/", ["site.js", "renewal/renewal.css", "renewal/common.js", "renewal/search.js", "renewal/apply.js"]]]) {
+  for (const [route, names] of [["/faq/", ["site.css", "site.js", "room-check.css", "rent-faq-search.js"]], ["/how-it-works/", ["site.css", "site.js", "host-guide.css"]], ["/rooms/register/", ["site.js", "renewal/renewal.css", "renewal/common.js", "renewal/search.js", "renewal/apply.js"]]]) {
     const html = await readFile(routeFile(route), "utf8");
     for (const name of names) {
       const bytes = await readFile(path.join(root, "assets", name));

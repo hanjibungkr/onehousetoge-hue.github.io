@@ -1,41 +1,16 @@
-<!doctype html><html lang="ko"><head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="우리 집 남는 방의 예상 월세와 준비사항을 무료로 안내받으세요. 집 위치와 방 정보를 남기면 한지붕 매니저가 확인 후 연락드립니다.">
-    <meta name="robots" content="index,follow">
-    <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta name="theme-color" content="#8f2929">
-    <title>예상 월세 무료 진단 신청 | 한지붕</title>
-    <link rel="canonical" href="https://hanjibung.kr/reservation/">
-    <script data-directory-entry>
-      if (location.pathname === "/reservation/index.html") {
-        history.replaceState(history.state, "", "/reservation/" + location.search + location.hash);
-      }
-    </script>
-    <link rel="icon" href="/assets/hanjibung-icon-64.png" type="image/png" sizes="64x64">
-    <link rel="apple-touch-icon" href="/assets/hanjibung-icon-192.png" sizes="192x192">
-    <link rel="manifest" href="/site.webmanifest">
-    <link rel="stylesheet" href="/assets/site.css?v=fcbdfd3074b9">
-    <meta property="og:locale" content="ko_KR">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="한지붕">
-    <meta property="og:title" content="예상 월세 무료 진단 신청 | 한지붕">
-    <meta property="og:description" content="우리 집 남는 방의 예상 월세와 준비사항을 무료로 안내받으세요. 집 위치와 방 정보를 남기면 한지붕 매니저가 확인 후 연락드립니다.">
-    <meta property="og:url" content="https://hanjibung.kr/reservation/">
-    <meta property="og:image" content="https://hanjibung.kr/assets/og-default.png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="한지붕 - 남는 공간을 살피고 세대가 함께 살아갈 기준을 만듭니다">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="예상 월세 무료 진단 신청 | 한지붕">
-    <meta name="twitter:description" content="우리 집 남는 방의 예상 월세와 준비사항을 무료로 안내받으세요. 집 위치와 방 정보를 남기면 한지붕 매니저가 확인 후 연락드립니다.">
-    <meta name="twitter:image" content="https://hanjibung.kr/assets/og-default.png">
-
-
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"NGO","name":"한지붕","alternateName":"HANJIBUNG","url":"https://hanjibung.kr/","member":{"@type":"OrganizationRole","roleName":"대표자","member":{"@type":"Person","name":"김현수"}},"foundingDate":"2026-07-05","telephone":"010-4587-9428","email":"contact@hanjibung.kr","description":"한지붕은 어르신의 빈방 활용 무료상담, 방 준비·청년 입주·거주 관리와 세대교류 교육·봉사를 제공하는 비영리단체입니다. 국세기본법상 법인으로 보는 단체로 승인받았으며, 주거상생 실태조사는 현재 진행 중입니다.","address":{"@type":"PostalAddress","streetAddress":"동일로 195길","addressLocality":"노원구","addressRegion":"서울특별시","addressCountry":"KR"}}</script>
-    <script src="/assets/site.js?v=45f2c420a4a3" defer></script>
-    <script src="/assets/analytics.js?v=e161fd3bb9f2" data-analytics-id="G-58PJ9VG8GC" defer></script><script data-legacy-entry>(() => {
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>옮긴 페이지 | 한지붕</title><link rel="canonical" href="https://hanjibung.kr/rooms/register/"><script data-legacy-entry>(() => {
   "use strict";
+  // Retired address -> current page. The build reads this list and writes one page per address.
+  const moved = {
+    "/reservation/": "/rooms/register/",
+    "/activities/": "/about/",
+    "/transparency/": "/about/",
+    "/partnership/": "/consultation/",
+    "/programs/": "/homeshare/",
+    "/resources/": "/guide/",
+    "/privacy/": "/reservation/privacy/"
+  };
   const target = new URL(window.location.href);
   const originalPath = target.pathname;
   if (target.pathname === "/" && target.searchParams.get("diagnosis") === "1") {
@@ -46,6 +21,8 @@
     target.searchParams.delete("consultation");
     target.pathname = "/consultation/";
   }
+  const oldPath = target.pathname.replace(/index\.html$/, "");
+  if (moved[oldPath]) target.pathname = moved[oldPath];
   if (target.pathname === originalPath) return;
   window.hanjibungRedirecting = true;
   // A browser redirect may replace the external referrer with our own address.
@@ -60,115 +37,5 @@
     } catch { /* A direct visit or blocked storage still redirects. */ }
   }
   window.location.replace(target.href);
-})();</script><link rel="stylesheet" href="/assets/reservation.css?v=126699ed13e3"><script src="/assets/diagnosis-prefill.js?v=c4f48c72bdce" defer></script><script src="/assets/reservation.js?v=e25f42b42d00" defer></script></head><body id="page-top" class="reservation-page"><a class="skip-link" href="#main-content">본문으로 바로가기</a><header class="public-header"><div class="public-header-inner">
-    <a class="public-brand" href="/" aria-label="한지붕 홈">한지붕</a>
-    <nav class="public-menu-wide" aria-label="주 메뉴"><a href="/#about">한지붕 소개</a><a href="/#how">이용 방법</a><a href="/guide/">어르신 생활 정보</a><a href="/consultation/">상담 신청</a><a href="/rooms/register/">방 등록하기</a></nav>
-    <details class="public-menu-small"><summary><svg class="icon " aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg> 메뉴</summary><nav aria-label="주 메뉴"><a href="/#about">한지붕 소개</a><a href="/#how">이용 방법</a><a href="/guide/">어르신 생활 정보</a><a href="/consultation/">상담 신청</a><a href="/rooms/register/">방 등록하기</a></nav></details>
-  </div></header><main id="main-content"><div class="reservation-app"><script>(() => {
-  "use strict";
-  const heading = document.getElementById("host-title");
-  const params = new URLSearchParams(location.search);
-  if (heading && params.get("diagnosis") === "1") return;
-
-  const variants = ["A", "B", "C"];
-  const preview = params.get("headline_preview");
-  const isPreview = variants.includes(preview);
-  const storageKey = "hanjibung.host-headline.v1";
-  const storageTypes = ["localStorage", "sessionStorage"];
-  let variant = isPreview ? preview : null;
-  let assigned = false;
-
-  if (!isPreview) {
-    for (const type of storageTypes) {
-      try {
-        const saved = window[type].getItem(storageKey);
-        if (variants.includes(saved)) { variant = saved; assigned = true; break; }
-      } catch { /* Storage may be unavailable in a private browser. */ }
-    }
-    if (heading && !variant) {
-      variant = variants[Math.floor(Math.random() * variants.length)];
-      for (const type of storageTypes) {
-        try {
-          window[type].setItem(storageKey, variant);
-          assigned = true;
-          break;
-        } catch { /* Try tab storage if persistent storage is blocked. */ }
-      }
-    }
-  }
-  if (!variant && heading) return;
-
-  if (heading) {
-    function showPart(element, templateId) {
-      element.replaceChildren(document.getElementById(templateId).content.cloneNode(true));
-    }
-    if (variant !== "A") {
-      showPart(heading, `host-title-${variant}`);
-      showPart(document.getElementById("host-description"), `host-description-${variant}`);
-    }
-    // An inert template fetches only the image for the assigned experience.
-    showPart(document.getElementById("host-visual"), `host-visual-${variant}`);
-  }
-  if (isPreview) {
-    document.addEventListener("DOMContentLoaded", () => {
-      for (const link of document.querySelectorAll('a[href^="/"]:not([href^="//"])')) {
-        const destination = new URL(link.href);
-        if (!["/", "/about/", "/how-it-works/", "/consultation/", "/reservation/", "/rooms/register/", "/reservation/privacy/"].includes(destination.pathname)) continue;
-        destination.searchParams.set("headline_preview", variant);
-        link.search = destination.search;
-      }
-    }, { once: true });
-    return;
-  }
-  if (heading && !assigned) return;
-
-  function track(step, group) {
-    try {
-      const id = document.querySelector("script[data-analytics-id]")?.dataset.analyticsId;
-      if (/^G-[A-Z0-9]{6,20}$/.test(id || "") && typeof window.gtag === "function") {
-        window.gtag("event", `headline_${step}_${group.toLowerCase()}`, { send_to: id });
-      }
-    } catch { /* Analytics must not interrupt the page or a confirmed application. */ }
-  }
-  if (heading) {
-    document.addEventListener("DOMContentLoaded", () => {
-      const recordView = () => {
-        const { top, bottom } = heading.getBoundingClientRect();
-        if (document.hidden || bottom <= 0 || top >= window.innerHeight) return;
-        document.removeEventListener("visibilitychange", recordView);
-        window.removeEventListener("scroll", recordView);
-        window.removeEventListener("resize", recordView);
-        window.hanjibungLeadVisit?.expose(variant);
-        track("view", variant);
-      };
-      document.addEventListener("visibilitychange", recordView);
-      window.addEventListener("scroll", recordView, { passive: true });
-      window.addEventListener("resize", recordView);
-      recordView();
-    }, { once: true });
-  } else {
-    window.hanjibungTrackHeadlineCompletion = (record, kind = "diagnosis") => {
-      const step = { diagnosis: "complete", callback: "callback", registration: "registration" }[kind];
-      if (step && /^[ABC]$/.test(record?.variant || "")) track(step, record.variant);
-    };
-  }
-})();</script>
-    <div class="reservation-layout">
-      <section class="reservation-intro" aria-labelledby="reservation-title"><div class="reservation-intro-copy"><p class="reservation-kicker">예상 월세 무료 진단</p><h1 id="reservation-title">얼마나 받을 수 있을까요?</h1><p class="reservation-description">집 위치와 방 정보를 남겨주세요. <br>한지붕 매니저가 예상 월세와 준비사항을 안내해 드립니다.</p></div><img class="reservation-illustration" src="/assets/figma/hero-floorplan.png" alt="남는 방 한 칸이 있는 우리 집 평면도" width="837" height="730" decoding="async"></section>
-      <section class="reservation-card" aria-labelledby="diagnosis-title"><div class="reservation-card-heading"><div><h2 id="diagnosis-title" tabindex="-1">방 정보 입력</h2><p id="diagnosis-description">입력하신 내용은 월세 진단과 상담 연락에 사용합니다.</p></div><span class="required-guide"><span aria-hidden="true">*</span> 필수 입력</span></div>
-        <form class="inquiry-form"><div class="setup-notice" role="status" hidden><p>접수 서버에 연결하지 못했어요. 다시 시도하거나 <a href="tel:+821045879428">전화 상담(010-4587-9428)</a>을 이용해 주세요.</p><button type="button" data-retry-connection>연결 다시 확인</button></div><fieldset class="form-fields"><legend class="sr-only">무료 월세 진단 신청 정보</legend>
-          <section class="form-section" aria-labelledby="room-information-title"><div class="form-section-heading"><span aria-hidden="true">01</span><h3 id="room-information-title">집 위치와 방 정보</h3></div><div class="form-section-fields">
-            <fieldset class="form-row"><legend>인근 시설 <span class="required">*</span></legend><div class="field-control"><div class="choices"><label class="choice"><input type="radio" name="areaType" value="대학교" required><span>대학교</span></label><label class="choice"><input type="radio" name="areaType" value="지하철역" required><span>지하철역</span></label></div><label class="sr-only" for="area">집 주변 대학교 또는 지하철역</label><input id="area" name="area" placeholder="대학교 또는 지하철역 이름" maxlength="100" required></div></fieldset>
-            <fieldset class="form-row"><legend>방 유형</legend><div class="field-control"><div class="choices home-type-choices"><label class="choice"><input type="radio" name="homeType" value="원룸"><span>원룸</span></label><label class="choice"><input type="radio" name="homeType" value="투룸 +"><span>투룸 +</span></label><label class="choice"><input type="radio" name="homeType" value="단독 주택"><span>단독 주택</span></label><label class="choice"><input type="radio" name="homeType" value="아파트"><span>아파트</span></label></div></div></fieldset>
-            <div class="field form-row"><label for="location">집 위치 <span class="required">*</span></label><div class="field-control"><input id="location" name="location" placeholder="예: 서울 노원구 공릉동" maxlength="150" required aria-describedby="location-help"><span class="help" id="location-help">시·구·동까지만 적어주세요. 상세 주소는 필요 없어요.</span></div></div>
-            <fieldset class="form-row"><legend>남는 방 개수 <span class="required">*</span></legend><div class="field-control"><div class="choices"><label class="choice"><input type="radio" name="rooms" value="1개" required><span>1개</span></label><label class="choice"><input type="radio" name="rooms" value="2개" required><span>2개</span></label><label class="choice"><input type="radio" name="rooms" value="3개 이상" required><span>3개 이상</span></label></div></div></fieldset>
-            <fieldset class="form-row"><legend>방 안 에어컨 <span class="required">*</span></legend><div class="field-control"><div class="choices"><label class="choice"><input type="radio" name="aircon" value="있음" required><span>있음</span></label><label class="choice"><input type="radio" name="aircon" value="없음" required><span>없음</span></label></div></div></fieldset>
-            <fieldset class="form-row"><legend>주택 형태 <span class="required">*</span></legend><div class="field-control"><div class="choices"><label class="choice"><input type="radio" name="tenure" value="자가" required><span>자가</span></label><label class="choice"><input type="radio" name="tenure" value="전세·월세" required><span>전세·월세</span></label></div></div></fieldset>
-          </div></section>
-          <section class="form-section" aria-labelledby="room-contact-title"><div class="form-section-heading"><span aria-hidden="true">02</span><h3 id="room-contact-title">월세 진단 결과 받을 연락처</h3></div><div class="field form-row"><label for="phone">휴대폰 번호 <span class="required">*</span></label><div class="field-control"><input id="phone" name="phone" autocomplete="tel" type="tel" inputmode="tel" placeholder="010-0000-0000" maxlength="24" required><span class="help">진단 결과를 안내받으실 번호를 입력해 주세요.</span></div></div><div class="consent-area"><div class="consent"><label><input type="checkbox" name="consent" required><span>개인정보 수집·이용 동의 <strong>(필수)</strong></span></label><button type="button" class="privacy-toggle" aria-expanded="false" aria-controls="diagnosis-privacy">내용 보기</button></div><div class="privacy" id="diagnosis-privacy" hidden><strong>개인정보 수집·이용 안내</strong><p>수집 주체: 한지붕<br>목적: 남는 방 진단 및 상담 연락<br>항목: 집 위치(시·구·동), 인근 대학교·역, 방 정보, 연락처<br>보유 기간: 상담 완료 후 90일 이내 파기<br>동의를 거부할 수 있으며, 거부 시 진단 신청이 어렵습니다.</p><p><a href="/reservation/privacy/">개인정보 처리방침</a></p></div></div></section>
-        </fieldset><div class="reservation-actions"><p class="error" role="alert" hidden></p><button class="primary submit" type="submit" disabled>신청 접수 준비 중</button><p class="submit-note" role="status" aria-live="polite">매니저가 확인 후 안내하는 진단 서비스입니다.</p></div></form>
-        <div class="success" hidden><span class="success-mark" aria-hidden="true">✓</span><h3 tabindex="-1">신청해 주셔서 감사합니다</h3><p>보내주신 방 정보를 확인한 후<br>남겨주신 연락처로 안내해 드릴게요.</p><a class="primary" href="/">한지붕 홈으로</a></div>
-      </section>
-    </div>
-    <footer class="reservation-footer"><div><a href="/">한지붕</a><a href="/reservation/privacy/">개인정보 처리방침</a><a href="tel:+821045879428">문의 010-4587-9428</a></div><p>© 2026 hanjibung. All rights reserved.</p></footer>
-  </div></main></body></html>
+})();</script><noscript><meta http-equiv="refresh" content="0;url=/rooms/register/"></noscript></head>
+<body><p>페이지를 옮겼습니다. <a href="/rooms/register/">새 페이지 열기</a></p></body></html>

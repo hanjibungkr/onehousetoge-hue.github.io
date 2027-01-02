@@ -98,7 +98,7 @@ function header(path) {
 }
 
 export function rentDiagnosisDock() {
-  return `<aside class="rent-diagnosis-dock" aria-label="예상 월세 무료 진단"><a href="/reservation/"><span>예상 월세 무료 진단 받기</span>${icon("arrow")}</a></aside>`;
+  return `<aside class="rent-diagnosis-dock" aria-label="예상 월세 무료 진단"><a href="/rooms/register/"><span>예상 월세 무료 진단 받기</span>${icon("arrow")}</a></aside>`;
 }
 
 export function footer() {
