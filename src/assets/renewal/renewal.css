@@ -334,3 +334,16 @@ body.wd .hj .an .lk{margin-top:44px}body.wd .hj .an .ft{margin-top:36px}.hj .an 
 
 /* 첫 화면, 자주 묻는 질문, 방 등록, 검색 결과의 검색 칸. 높이는 search.js가 글에 맞춘다 */
 .sb textarea{display:block;box-sizing:border-box;width:100%;margin:0;border-radius:0;box-shadow:none;resize:none;overflow:hidden;overflow-wrap:anywhere;scrollbar-width:thin}.sb textarea::placeholder{white-space:nowrap}.sb textarea.long{text-align:left!important}.sb button{align-self:stretch}body .sb textarea:is(:focus,:focus-visible){outline:0!important}@media(max-width:800px){.sb textarea{flex:none}.sb textarea.long{padding-inline:10px!important}}@media(min-width:801px){.sb:has(.long) button{align-self:flex-end}}
+
+/* 네 컷 아래에 놓인 AI 검색 칸 */
+#ask-in{display:flex;align-items:flex-end;gap:22px;box-sizing:border-box;width:100%;max-width:780px;margin:44px auto 64px;padding:0 24px}
+#ask-in img{flex:none;width:112px;height:auto}
+#ask-in>div{flex:1;min-width:0}
+#ask-in h2{margin:0 0 12px!important;font-size:24px!important;font-weight:800;line-height:1.35;letter-spacing:-.03em;color:#14181f}
+#ask-in form{display:flex;align-items:flex-end;gap:6px;margin:0;padding:5px;background:#fff;border:2.5px solid #1f6be5;border-radius:18px}
+#ask-in form:focus-within{outline:3px solid #ffb000;outline-offset:2px}
+#ask-in textarea{flex:1;display:block;box-sizing:border-box;width:100%;min-width:0;min-height:0;height:52px;margin:0;padding:13px 14px;border:0;outline:0;background:none;box-shadow:none;resize:none;overflow:hidden;color:#14181f;font:400 18px/26px inherit;font-family:inherit;overflow-wrap:anywhere;scrollbar-width:thin}
+#ask-in textarea:is(:focus,:focus-visible){outline:0!important}
+#ask-in textarea::placeholder{color:#5b6473;opacity:1;white-space:nowrap}
+#ask-in button{flex:none;height:52px;min-height:0;margin:0;padding:0 26px;border:0;border-radius:13px;background:#1f6be5;color:#fff;font:700 18px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}
+@media(max-width:600px){#ask-in{gap:10px;margin:28px auto 44px;padding:0 18px;flex-wrap:wrap}#ask-in img{width:76px}#ask-in>div{display:contents}#ask-in h2{flex:1;margin:0 0 12px!important;font-size:21px!important}#ask-in.tall form{flex-wrap:wrap;justify-content:flex-end}#ask-in.tall textarea{flex:0 0 100%}#ask-in form{flex:0 0 100%;margin-top:-10px}#ask-in textarea{padding-inline:12px 4px}#ask-in button{padding:0 18px}}

@@ -68,12 +68,17 @@ const plain = (html) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()
 
 function guideHome() {
   const cuts = stories.slice(0, 4).map((s, n) => `<a class="ib-cut" href="${pathOf(s.id)}"><span class="ib-pan"><img src="${pictures[n]}" width="1400" height="1050" alt="${s.alt}"></span><span class="ib-t">${s.t}</span></a>`).join("");
-  return `<div id="view-guide" data-view="guide"><div id="ilbo" data-d="1"><div class="ib-head"><h1 id="jobs-title" class="route-heading ib-title" tabindex="-1">어르신 <mark>생활 정보</mark></h1><p>궁금한 그림을 눌러 보세요.</p></div><div class="ib-cuts">${cuts}</div></div></div>`;
+  return `<div id="view-guide" data-view="guide"><div id="ilbo" data-d="1"><div class="ib-head"><h1 id="jobs-title" class="route-heading ib-title" tabindex="-1">어르신 <mark>생활 정보</mark></h1><p>궁금한 그림을 눌러 보세요.</p></div><div class="ib-cuts">${cuts}</div>${data.ask ? askUnder() : ""}</div></div>`;
 }
 // 글을 읽는 동안 따라다니는 AI 검색 칸. 좁은 화면은 아래 한 줄, 넓은 화면은 글 오른쪽에 보인다
 function askBox(id) {
   const helper = renewalUrl("guide-helper.webp");
   return `<aside id="ask" aria-label="한지붕 AI 안내"><img class="ak-p" src="${helper}" width="300" height="320" alt=""><p class="ak-t"><small>한지붕 AI 안내</small>궁금한 것을<br>물어보세요</p><form data-s novalidate role="search"><span class="ak-f" style="background-image:url(${helper})" aria-hidden="true"></span><textarea rows="1" maxlength="200" enterkeyhint="search" autocomplete="off" aria-label="궁금한 것" placeholder="궁금한 것을 물어보세요"></textarea><button>AI 검색</button></form><div class="ak-e">${questions[id].map((q) => `<button type="button" data-q>${q}</button>`).join("")}</div></aside>`;
+}
+
+// 네 컷 아래에 가만히 두는 검색 칸. 그림을 고르는 데 방해되지 않게 따라다니지 않는다
+function askUnder() {
+  return `<section id="ask-in" aria-label="한지붕 AI 안내"><img src="${renewalUrl("guide-helper.webp")}" width="300" height="320" alt="" loading="lazy"><div><h2>찾는 내용이 없으신가요?</h2><form data-s novalidate role="search"><textarea rows="1" maxlength="200" enterkeyhint="search" autocomplete="off" aria-label="궁금한 것" placeholder="궁금한 것을 물어보세요"></textarea><button>AI 검색</button></form></div></section>`;
 }
 
 function guideStory(s) {
@@ -100,7 +105,7 @@ export function renewalPages() {
       body: `<div id="view-search" data-view="search"><div id="find" class="hj">${draw("search", "find")}</div></div>`, scripts: search }),
     page({ route: "/faq/", view: "faq", title: "집주인이 자주 묻는 질문 | 비영리단체 한지붕", description: "빈방에 대학생을 들일 때 집주인이 자주 묻는 준비, 공동생활, 계약과 정산, 월세 수입 세금 질문에 답합니다.",
       body: `<div id="view-faq" data-view="faq">${faqView(draw("faq", "hero-search"))}</div>`, scripts: [...search, "faq.js"], jsonLd: [rentFaqSchema] }),
-    page({ route: "/guide/", view: "guide", title: "어르신 생활 정보 | 한지붕", description: "노인 일자리 활동비, 노후 생활비, 우리 동네 월세, 대학생과 한집살이를 네 컷 그림과 쉬운 글로 정리했습니다.", body: guideHome() }),
+    page({ route: "/guide/", view: "guide", title: "어르신 생활 정보 | 한지붕", description: "노인 일자리 활동비, 노후 생활비, 우리 동네 월세, 대학생과 한집살이를 네 컷 그림과 쉬운 글로 정리했습니다.", body: guideHome(), scripts: data.ask ? ["guide-ask.js"] : [] }),
     ...stories.map((s) => {
       const guide = guideOf(s.id), route = guide.path, description = plain(`${s.x[0]} ${s.x[1]}`).slice(0, 150);
       return page({ route, view: "guide", section: "/guide/", type: "article", title: guide.seo, description, body: guideStory(s) + (data.ask ? askBox(s.id) : ""), scripts: data.ask ? ["guide-ask.js"] : [], jsonLd: [
